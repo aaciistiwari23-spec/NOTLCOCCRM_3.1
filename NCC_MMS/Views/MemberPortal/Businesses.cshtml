@@ -1,0 +1,100 @@
+﻿@model NCC_MMS.ViewModels.MemberPortalBusinessVM
+@{
+    Layout = "_MemberPortalLayout";
+    ViewData["Title"] = "Businesses";
+}
+
+<div class="mb-3">
+    <h2 class="h4 fw-bold mb-1">Businesses</h2>
+    <div class="small text-muted">Search participating businesses by name, city, or active offers.</div>
+</div>
+
+<div class="member-portal-card card mb-3">
+    <div class="card-body">
+        <button class="btn btn-outline-secondary w-100 d-flex justify-content-between align-items-center"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#businessFilterCollapse"
+                aria-expanded="false"
+                aria-controls="businessFilterCollapse">
+            <span><i class="fa-solid fa-filter me-2"></i>Search & Filters</span>
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+
+        <div class="collapse mt-3" id="businessFilterCollapse">
+            <form method="get" asp-action="Businesses">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Search</label>
+                    <input name="searchString" value="@Model.SearchString" class="form-control" placeholder="Search business name" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">City</label>
+                    <select name="city" asp-items="Model.CityList" class="form-select">
+                        <option value="">All Cities</option>
+                    </select>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input name="activeOffersOnly" value="true" class="form-check-input" type="checkbox" @(Model.ActiveOffersOnly ? "checked" : null) />
+                    <label class="form-check-label fw-semibold">Has active offers only</label>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn member-portal-btn-primary">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Search
+                    </button>
+
+                    <a asp-action="Businesses" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-xmark me-1"></i> Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="small text-muted mb-3">Results: @Model.ResultCount</div>
+
+@if (!Model.Businesses.Any())
+{
+    <div class="member-portal-card card">
+        <div class="card-body text-muted">
+            No participating businesses matched your filters.
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var item in Model.Businesses)
+        {
+            <div class="member-portal-card card">
+                <div class="card-body">
+                    <div class="fw-bold">@item.BusinessName</div>
+                    <div class="small text-muted mb-2">@item.City</div>
+
+                    @if (!string.IsNullOrWhiteSpace(item.Phone))
+                    {
+                        <div class="small mb-1"><strong>Phone:</strong> @item.Phone</div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(item.Email))
+                    {
+                        <div class="small mb-2"><strong>Email:</strong> @item.Email</div>
+                    }
+
+                    <div class="small text-muted mb-3">Active Offers: @item.ActiveDiscountCount</div>
+
+                    <div class="d-grid">
+                        <a asp-action="Discounts"
+                           asp-route-businessMemberID="@item.BusinessMemberID"
+                           class="btn btn-outline-secondary">
+                            View Offers
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,290 @@
+﻿@model NCC_MMS.Utilities.PaginatedList<NCC_MMS.Models.DiscountOffer>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Discount Management";
+
+    string sortField = ViewData["sortField"]?.ToString() ?? "Member";
+    string sortDirection = ViewData["sortDirection"]?.ToString() ?? "asc";
+
+    string SortIcon(string field)
+    {
+        if (sortField == field) return sortDirection == "asc" ? "▲" : "▼";
+        return "↕";
+    }
+
+    bool activeChecked = (ViewData["activeOnly"] as bool?) ?? false;
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="page-title m-0">Discount Management</h1>
+
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="discountExportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fa-solid fa-file-export me-1"></i> Export / Report
+            </button>
+            <ul class="dropdown-menu shadow" aria-labelledby="discountExportDropdown">
+                <li>
+                    <a class="dropdown-item"
+                       asp-action="DownloadDiscountCsv"
+                       asp-route-SearchString="@ViewData["SearchString"]"
+                       asp-route-memberID="@Context.Request.Query["memberID"]"
+                       asp-route-startFrom="@Context.Request.Query["startFrom"]"
+                       asp-route-startTo="@Context.Request.Query["startTo"]"
+                       asp-route-activeOnly="@Context.Request.Query["activeOnly"]">
+                        <i class="fa-solid fa-file-csv me-2 text-primary"></i> Export Current Results (CSV)
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item"
+                       asp-action="DownloadDiscountCsv"
+                       asp-route-activeOnly="true">
+                        <i class="fa-solid fa-tags me-2 text-success"></i> Export Active Discounts (CSV)
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item"
+                       asp-action="DiscountReport"
+                       asp-route-SearchString="@ViewData["SearchString"]"
+                       asp-route-memberID="@Context.Request.Query["memberID"]"
+                       asp-route-startFrom="@Context.Request.Query["startFrom"]"
+                       asp-route-startTo="@Context.Request.Query["startTo"]"
+                       asp-route-activeOnly="@Context.Request.Query["activeOnly"]"
+                       target="_blank">
+                        <i class="fa-solid fa-file-lines me-2 text-danger"></i> Open Printable Report
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <a asp-action="Create" class="btn btn-notl-blue">
+            <i class="fa-solid fa-plus me-1"></i> Create Offer
+        </a>
+    </div>
+</div>
+
+<form asp-action="Index" method="get">
+    <input type="hidden" name="sortDirection" value="@sortDirection" />
+    <input type="hidden" name="sortField" value="@sortField" />
+
+    <div class="form-horizontal">
+        <button class="btn @ViewData["Filtering"] mb-3"
+                type="button"
+                data-bs-toggle="collapse"
+                id="filterToggle"
+                data-bs-target="#collapseFilter"
+                aria-expanded="false"
+                aria-controls="collapseFilter">
+            <i class="fa-solid fa-filter me-1"></i> Filter/Search
+            <span class="badge bg-light text-dark border ms-1">@((int)(ViewData["numberFilters"] ?? 0))</span>
+        </button>
+
+        <div class="collapse @ViewData["ShowFilter"] mb-4" id="collapseFilter">
+            <div class="card card-body bg-light border-0 shadow-sm">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label for="SearchString" class="form-label fw-bold text-notl-blue">Search</label>
+                        <input type="text" id="SearchString" name="SearchString"
+                               value="@ViewData["SearchString"]" class="form-control"
+                               placeholder="Title, description, promo code, member..." />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="memberID" class="form-label fw-bold text-notl-blue">Member</label>
+                        <select id="memberID" name="memberID" class="form-select"
+                                asp-items="@(ViewData["MemberList"] as SelectList)">
+                            <option value="">All Members</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="startFrom" class="form-label fw-bold text-notl-blue">Start From</label>
+                        <input type="date" id="startFrom" name="startFrom" class="form-control"
+                               value="@ViewData["startFrom"]" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="startTo" class="form-label fw-bold text-notl-blue">Start To</label>
+                        <input type="date" id="startTo" name="startTo" class="form-control"
+                               value="@ViewData["startTo"]" />
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="activeOnly" name="activeOnly" value="true"
+                                   @(activeChecked ? "checked" : "") />
+                            <label class="form-check-label fw-bold text-notl-blue" for="activeOnly">Active only</label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-flex justify-content-end gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-notl-blue px-5">Apply</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="industrial-panel">
+            <div class="table-responsive page-table-wrap">
+                <table class="table table-hover align-middle mb-0">
+                    <caption class="visually-hidden">List of Discount Offers</caption>
+
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">
+                                <button type="submit" name="actionButton" value="Title"
+                                        class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue"
+                                        aria-label="Sort by Title">
+                                    Title <span class="ms-1">@SortIcon("Title")</span>
+                                </button>
+                            </th>
+
+                            <th scope="col">
+                                <button type="submit" name="actionButton" value="Member"
+                                        class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue"
+                                        aria-label="Sort by Member">
+                                    Offering Member <span class="ms-1">@SortIcon("Member")</span>
+                                </button>
+                            </th>
+
+                            <th scope="col" class="fw-bold text-notl-blue">Promo Code</th>
+
+                            <th scope="col" class="text-nowrap">
+                                <button type="submit" name="actionButton" value="Start"
+                                        class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue"
+                                        aria-label="Sort by Start">
+                                    Start <span class="ms-1">@SortIcon("Start")</span>
+                                </button>
+                            </th>
+
+                            <th scope="col" class="text-nowrap">
+                                <button type="submit" name="actionButton" value="End"
+                                        class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue"
+                                        aria-label="Sort by End">
+                                    End <span class="ms-1">@SortIcon("End")</span>
+                                </button>
+                            </th>
+
+                            <th scope="col">
+                                <button type="submit" name="actionButton" value="Active"
+                                        class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue"
+                                        aria-label="Sort by Status">
+                                    Status <span class="ms-1">@SortIcon("Active")</span>
+                                </button>
+                            </th>
+
+                            <th scope="col" class="text-center fw-bold text-notl-blue">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model == null || !Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-muted">No discount offers found.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var d in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-action="Details"
+                                           asp-route-id="@d.ID"
+                                           class="text-notl-blue text-decoration-none fw-semibold">
+                                            @d.Title
+                                        </a>
+                                    </td>
+                                    <td class="text-nowrap">@(d.OfferingMember?.BusinessName ?? "-")</td>
+                                    <td class="text-nowrap">@(string.IsNullOrWhiteSpace(d.PromoCode) ? "-" : d.PromoCode)</td>
+                                    <td class="text-nowrap">@d.StartDate.ToString("yyyy-MM-dd")</td>
+                                    <td class="text-nowrap">@(d.EndDate.HasValue? d.EndDate.Value.ToString("yyyy-MM-dd") : "-")</td>
+                                    <td>
+                                        <span class="status-chip @(d.IsActive ? "status-active" : "status-default")">
+                                            @(d.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="action-group d-inline-flex gap-2 justify-content-end flex-wrap">
+                                            <a asp-action="Details" asp-route-id="@d.ID"
+                                               class="btn btn-sm btn-outline-notl"
+                                               data-bs-toggle="tooltip" title="Details"
+                                               aria-label="Details for @d.Title">
+                                                <i class="fa-solid fa-circle-info"></i>
+                                            </a>
+
+                                            <a asp-action="Edit" asp-route-id="@d.ID"
+                                               class="btn btn-sm btn-outline-notl"
+                                               data-bs-toggle="tooltip" title="Edit"
+                                               aria-label="Edit @d.Title">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+
+                                            <a asp-action="Delete" asp-route-id="@d.ID"
+                                               class="btn btn-sm btn-outline-danger-notl"
+                                               data-bs-toggle="tooltip" title="Delete"
+                                               aria-label="Delete @d.Title">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+      
+
+        <div class="mt-3">
+            <partial name="_PagingNavBar" />
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (window.bootstrap) {
+                [...document.querySelectorAll('[data-bs-toggle="tooltip"]')]
+                    .forEach(el => new bootstrap.Tooltip(el));
+            }
+        });
+
+
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const storageKey = "pageScroll_" + window.location.pathname;
+
+            const savedScroll = sessionStorage.getItem(storageKey);
+            if (savedScroll !== null) {
+                window.scrollTo(0, parseInt(savedScroll));
+                sessionStorage.removeItem(storageKey);
+            }
+
+            document.querySelectorAll('form').forEach(form => {
+                form.addEventListener('submit', function () {
+                    sessionStorage.setItem(storageKey, window.scrollY);
+                });
+            });
+
+            document.querySelectorAll('a').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
+                    link.addEventListener('click', function () {
+                        sessionStorage.setItem(storageKey, window.scrollY);
+                    });
+                }
+            });
+        });
+    </script>
+}

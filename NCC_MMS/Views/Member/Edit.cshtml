@@ -1,0 +1,697 @@
+﻿@model NCC_MMS.ViewModels.MemberEditVM
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using NCC_MMS.Models
+
+@{
+    ViewData["Title"] = "Edit Member";
+    var provinceList = ViewData["ProvinceList"] as SelectList;
+    var statusList = ViewData["MembershipStatusID"] as SelectList;
+    var membershipTypeList = ViewData["MembershipTypeID"] as SelectList;
+    var subCategoryOptions = ViewData["SubCategoryOptions"] as List<NCC_MMS.ViewModels.CheckBoxVM> ?? new();
+    var notes = ViewData["Notes"] as List<MemberNote> ?? new List<MemberNote>();
+    var cityList = ViewData["CityList"] as List<string> ?? new List<string>();
+    int expiredID = (int)(ViewData["ExpiredStatusID"] ?? 0);
+    int cancelledID = (int)(ViewData["CancelledStatusID"] ?? 0);
+    bool canArchive = Model.MembershipStatusID == expiredID || Model.MembershipStatusID == cancelledID;
+    var returnUrl = ViewData["returnURL"]?.ToString() ?? Url.Action("Index", "Member");
+}
+
+<style>
+    .required-star {
+        color: #b02a37;
+        margin-left: 3px;
+        font-weight: bold;
+    }
+
+    .review-label {
+        font-weight: 700;
+        color: var(--notl-blue);
+    }
+
+    .review-value {
+        color: var(--notl-night);
+        word-break: break-word;
+    }
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="page-title m-0">Edit Member</h1>
+    <a href="@returnUrl" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back To List
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-start border-danger border-5 mb-3" role="alert">
+        <i class="fa-solid fa-circle-exclamation me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<form id="memberEditForm" asp-action="Edit" method="post" novalidate>
+    <input type="hidden" asp-for="ID" />
+    <input type="hidden" asp-for="RowVersion" />
+    <input type="hidden" name="returnURL" value="@returnUrl" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="card shadow-sm border-0 mb-3">
+        <h2 class="card-header bg-white fw-bold fs-5">Business Info</h2>
+        <div class="card-body">
+            <div class="mb-3">
+                <label asp-for="BusinessName" class="form-label">Business Name <span class="required-star" aria-hidden="true">*</span></label>
+                <input asp-for="BusinessName" class="form-control" />
+                <span asp-validation-for="BusinessName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="StreetAddress" class="form-label">Street Address <span class="required-star" aria-hidden="true">*</span></label>
+                <input asp-for="StreetAddress" class="form-control" />
+                <span asp-validation-for="StreetAddress" class="text-danger"></span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="City" class="form-label">City <span class="required-star" aria-hidden="true">*</span></label>
+                    <input asp-for="City" class="form-control" list="cityOptions" />
+                    <datalist id="cityOptions">
+                        @foreach (var city in cityList)
+                        {
+                            <option value="@city"></option>
+                        }
+                    </datalist>
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Province" class="form-label">Province <span class="required-star" aria-hidden="true">*</span></label>
+                    <select asp-for="Province" asp-items="provinceList" class="form-select"></select>
+                    <span asp-validation-for="Province" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="PostalCode" class="form-label">Postal Code <span class="required-star" aria-hidden="true">*</span></label>
+                    <input asp-for="PostalCode" class="form-control" placeholder="A1B 2C3" />
+                    <span asp-validation-for="PostalCode" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-4">
+                    <label asp-for="EmployeeCount" class="form-label">Employee Count <span class="required-star" aria-hidden="true">*</span></label>
+                    <input asp-for="EmployeeCount" class="form-control" />
+                    <span asp-validation-for="EmployeeCount" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="MembershipTypeID" class="form-label">Membership Type <span class="required-star" aria-hidden="true">*</span></label>
+                    <select asp-for="MembershipTypeID" asp-items="membershipTypeList" class="form-select"></select>
+                    <span asp-validation-for="MembershipTypeID" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="AnnualFee" class="form-label">Annual Fee</label>
+                    <input asp-for="AnnualFee" class="form-control" readonly />
+                    <span asp-validation-for="AnnualFee" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-4">
+                    <label asp-for="RenewalDate" class="form-label">Renewal Date <span class="required-star" aria-hidden="true">*</span></label>
+                    <input asp-for="RenewalDate" class="form-control" type="date" />
+                    <span asp-validation-for="RenewalDate" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="MembershipStatusID" class="form-label">Membership Status <span class="required-star" aria-hidden="true">*</span></label>
+                    <select asp-for="MembershipStatusID" asp-items="statusList" class="form-select"></select>
+                    <span asp-validation-for="MembershipStatusID" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check pb-2">
+                        <input asp-for="IsDiscountParticipant" class="form-check-input" />
+                        <label asp-for="IsDiscountParticipant" class="form-check-label">Offers discounts to other Chamber members</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3" id="cancellationReasonDiv" style="display: none;">
+                <div class="col-12 p-3 bg-light border-start border-danger border-4">
+                    <label asp-for="CancellationReasonID" class="form-label fw-bold text-notl-blue">Reason for Cancellation <span class="required-star" aria-hidden="true">*</span></label>
+                    <select asp-for="CancellationReasonID" class="form-select border-danger" asp-items="ViewBag.CancellationReasonID">
+                        <option value="">-- Select a Reason --</option>
+                    </select>
+                    <span asp-validation-for="CancellationReasonID" class="text-danger"></span>
+                    <small class="text-muted d-block mt-1">Required because this membership is being marked as Cancelled.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-3">
+        <h2 class="card-header bg-white fw-bold fs-5">Links (Optional)</h2>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="WebsiteUrl" class="form-label">Website URL</label>
+                    <input asp-for="WebsiteUrl" class="form-control" placeholder="https://..." />
+                    <span asp-validation-for="WebsiteUrl" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LinkedInUrl" class="form-label">LinkedIn URL</label>
+                    <input asp-for="LinkedInUrl" class="form-control" placeholder="https://..." />
+                    <span asp-validation-for="LinkedInUrl" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="InstagramUrl" class="form-label">Instagram URL</label>
+                    <input asp-for="InstagramUrl" class="form-control" placeholder="https://..." />
+                    <span asp-validation-for="InstagramUrl" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="FacebookUrl" class="form-label">Facebook URL</label>
+                    <input asp-for="FacebookUrl" class="form-control" placeholder="https://..." />
+                    <span asp-validation-for="FacebookUrl" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-3">
+        <h2 class="card-header bg-white fw-bold fs-5">Primary Contact</h2>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="ContactFirstName" class="form-label">First Name <span class="required-star" aria-hidden="true">*</span></label>
+                    <input asp-for="ContactFirstName" class="form-control" />
+                    <span asp-validation-for="ContactFirstName" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ContactMiddleName" class="form-label">Middle Name</label>
+                    <input asp-for="ContactMiddleName" class="form-control" />
+                    <span asp-validation-for="ContactMiddleName" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ContactLastName" class="form-label">Last Name <span class="required-star" aria-hidden="true">*</span></label>
+                    <input asp-for="ContactLastName" class="form-control" />
+                    <span asp-validation-for="ContactLastName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ContactEmail" class="form-label">Email <span class="required-star" aria-hidden="true">*</span></label>
+                    <input asp-for="ContactEmail" class="form-control" />
+                    <span asp-validation-for="ContactEmail" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="ContactPhone" class="form-label">Phone <span class="required-star" aria-hidden="true">*</span></label>
+                    <input asp-for="ContactPhone" class="form-control" placeholder="9055551234" />
+                    <span asp-validation-for="ContactPhone" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-2">
+                    <label asp-for="ContactExtension" class="form-label">Ext.</label>
+                    <input asp-for="ContactExtension" class="form-control" placeholder="204" />
+                    <span asp-validation-for="ContactExtension" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ContactJobTitle" class="form-label">Job Title</label>
+                    <input asp-for="ContactJobTitle" class="form-control" />
+                    <span asp-validation-for="ContactJobTitle" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-3" id="classificationSection">
+        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+            <span>Category <span class="required-star" aria-hidden="true">*</span></span>
+            <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">+ Category</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addSubCategoryModal">+ Subcategory</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <span class="text-danger fw-bold mb-2 d-block" id="classificationError" style="display: none !important;">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> At least one category selection is required.
+            </span>
+            <span asp-validation-for="SelectedSubCategoryIDs" class="text-danger"></span>
+
+            <div class="row" id="classificationContainer">
+                @foreach (var group in subCategoryOptions.GroupBy(x => x.CategoryName))
+                {
+                    var categoryId = group.First().CategoryID;
+
+                    <div class="col-md-4 mb-3" id="cat_group_@categoryId">
+                        <div class="fw-bold classification-group-header" data-category-id="@categoryId">@group.Key</div>
+                        <div class="sub-container">
+                            @foreach (var opt in group)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedSubCategoryIDs"
+                                           value="@opt.ID"
+                                           id="sub_@opt.ID"
+                                           @(opt.IsChecked ? "checked" : "") />
+                                    <label class="form-check-label" for="sub_@opt.ID">@opt.Name</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white fw-bold">Notes History</div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label asp-for="NewNote" class="form-label fw-bold">Add New Note</label>
+                <textarea asp-for="NewNote" class="form-control" rows="2" placeholder="Type new update here..."></textarea>
+                <span asp-validation-for="NewNote" class="text-danger"></span>
+            </div>
+
+            <div class="list-group list-group-flush small">
+                @foreach (var n in notes)
+                {
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between text-muted">
+                            <span class="fw-bold">Note</span>
+                            <span>@n.CreatedDate.ToShortDateString()</span>
+                        </div>
+                        <div>@n.Content</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-5">
+        <button type="button" class="btn btn-notl-blue" onclick="confirmSave()">
+            <i class="fa-solid fa-floppy-disk me-1"></i> Save Changes
+        </button>
+
+        @if (!canArchive)
+        {
+            <span class="d-inline-block" data-bs-toggle="tooltip" title="Archive Blocked: Only Expired or Cancelled members can be archived.">
+                <button class="btn btn-outline-secondary" type="button" disabled style="pointer-events: none;">
+                    <i class="fa-solid fa-box-archive me-1"></i> Archive
+                </button>
+            </span>
+        }
+        else
+        {
+            <a asp-action="Archive" asp-route-id="@Model.ID" asp-route-returnURL="@returnUrl" class="btn btn-outline-danger">
+                <i class="fa-solid fa-box-archive me-1"></i> Archive Member
+            </a>
+        }
+
+        <a href="@returnUrl" class="btn btn-outline-secondary">Discard Changes</a>
+    </div>
+</form>
+
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addCategoryTitle">Add Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label for="newCategoryName" class="form-label fw-bold">Category Name</label>
+                <input type="text" id="newCategoryName" class="form-control" placeholder="e.g. Retail" required aria-required="true" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-notl-blue" onclick="submitCategory()">Save Category</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addSubCategoryModal" tabindex="-1" aria-labelledby="addSubCategoryTitle" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addSubCategoryTitle">Add Subcategory</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label for="modalCategoryID" class="form-label fw-bold">Parent Category</label>
+                <select id="modalCategoryID" class="form-select mb-3">
+                    <option value="">-- Choose Parent Category --</option>
+                </select>
+
+                <label for="newSubCategoryName" class="form-label fw-bold">Subcategory Name</label>
+                <input type="text" id="newSubCategoryName" class="form-control" placeholder="e.g. Italian" required aria-required="true" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-notl-blue" onclick="submitSubCategory()">Save Subcategory</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="saveConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow border-0">
+            <div class="modal-header text-white" style="background-color: var(--notl-blue);">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-circle-check me-2"></i>Confirm Member Update
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="text-muted mb-3">Please review the updated information before saving.</p>
+
+                <div class="card border-0 bg-light mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-bold text-notl-blue mb-3">Business Info</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6"><div class="review-label">Business Name</div><div class="review-value" id="reviewBusinessName"></div></div>
+                            <div class="col-md-6"><div class="review-label">Street Address</div><div class="review-value" id="reviewStreetAddress"></div></div>
+                            <div class="col-md-4"><div class="review-label">City</div><div class="review-value" id="reviewCity"></div></div>
+                            <div class="col-md-4"><div class="review-label">Province</div><div class="review-value" id="reviewProvince"></div></div>
+                            <div class="col-md-4"><div class="review-label">Postal Code</div><div class="review-value" id="reviewPostalCode"></div></div>
+                            <div class="col-md-4"><div class="review-label">Employee Count</div><div class="review-value" id="reviewEmployeeCount"></div></div>
+                            <div class="col-md-4"><div class="review-label">Membership Type</div><div class="review-value" id="reviewMembershipType"></div></div>
+                            <div class="col-md-4"><div class="review-label">Annual Fee</div><div class="review-value" id="reviewAnnualFee"></div></div>
+                            <div class="col-md-6"><div class="review-label">Renewal Date</div><div class="review-value" id="reviewRenewalDate"></div></div>
+                            <div class="col-md-6"><div class="review-label">Membership Status</div><div class="review-value" id="reviewMembershipStatus"></div></div>
+                            <div class="col-md-12"><div class="review-label">Cancellation Reason</div><div class="review-value" id="reviewCancellationReason"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 bg-light mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-bold text-notl-blue mb-3">Primary Contact</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4"><div class="review-label">First Name</div><div class="review-value" id="reviewContactFirstName"></div></div>
+                            <div class="col-md-4"><div class="review-label">Middle Name</div><div class="review-value" id="reviewContactMiddleName"></div></div>
+                            <div class="col-md-4"><div class="review-label">Last Name</div><div class="review-value" id="reviewContactLastName"></div></div>
+                            <div class="col-md-6"><div class="review-label">Email</div><div class="review-value" id="reviewContactEmail"></div></div>
+                            <div class="col-md-3"><div class="review-label">Phone</div><div class="review-value" id="reviewContactPhone"></div></div>
+                            <div class="col-md-3"><div class="review-label">Extension</div><div class="review-value" id="reviewContactExtension"></div></div>
+                            <div class="col-md-6"><div class="review-label">Job Title</div><div class="review-value" id="reviewContactJobTitle"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 bg-light mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-bold text-notl-blue mb-3">Links & Program</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6"><div class="review-label">Website</div><div class="review-value" id="reviewWebsiteUrl"></div></div>
+                            <div class="col-md-6"><div class="review-label">LinkedIn</div><div class="review-value" id="reviewLinkedInUrl"></div></div>
+                            <div class="col-md-6"><div class="review-label">Instagram</div><div class="review-value" id="reviewInstagramUrl"></div></div>
+                            <div class="col-md-6"><div class="review-label">Facebook</div><div class="review-value" id="reviewFacebookUrl"></div></div>
+                            <div class="col-md-6"><div class="review-label">Offers Discounts</div><div class="review-value" id="reviewDiscountProgram"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 bg-light mb-0">
+                    <div class="card-body">
+                        <h6 class="fw-bold text-notl-blue mb-3">Category & Notes</h6>
+                        <div class="row g-3">
+                            <div class="col-12"><div class="review-label">Selected Categories</div><div class="review-value" id="reviewCategories"></div></div>
+                            <div class="col-12"><div class="review-label">New Note</div><div class="review-value" id="reviewNewNote"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Go Back</button>
+                <button type="button" class="btn btn-notl-blue" onclick="executeSaveSubmit()">
+                    <i class="fa-solid fa-check me-1"></i> Confirm & Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+                .map(function (el) { return new bootstrap.Tooltip(el); });
+
+            const statusDropdown = document.getElementById("MembershipStatusID");
+            const cancelDiv = document.getElementById("cancellationReasonDiv");
+            const cancelSelect = document.getElementById("CancellationReasonID");
+
+            function toggleCancelReason() {
+                if (statusDropdown && statusDropdown.options[statusDropdown.selectedIndex].text === "Cancelled") {
+                    cancelDiv.style.display = "block";
+                } else {
+                    cancelDiv.style.display = "none";
+                    if (cancelSelect) cancelSelect.value = "";
+                }
+            }
+
+            if (statusDropdown) {
+                statusDropdown.addEventListener("change", toggleCancelReason);
+                toggleCancelReason();
+            }
+
+            calculateFeePreview();
+        });
+
+        function calculateFeePreview() {
+            const membershipType = document.getElementById("MembershipTypeID");
+            const employeeCount = document.getElementById("EmployeeCount");
+            const annualFee = document.getElementById("AnnualFee");
+
+            if (!membershipType || !employeeCount || !annualFee) return;
+
+            const selectedText = membershipType.options[membershipType.selectedIndex]?.text || "";
+            const employees = parseInt(employeeCount.value || "0");
+
+            let fee = 0;
+
+            if (selectedText === "Associate") fee = 75;
+            else if (selectedText === "Not For Profit") fee = 250;
+            else if (selectedText === "Standard Business") {
+                if (employees >= 1 && employees <= 3) fee = 350;
+                else if (employees >= 4 && employees <= 10) fee = 400;
+                else if (employees >= 11 && employees <= 20) fee = 475;
+                else if (employees >= 21 && employees <= 35) fee = 520;
+                else if (employees > 35) fee = 650;
+            }
+
+            annualFee.value = fee.toFixed(2);
+        }
+
+        const employeeCountInput = document.getElementById('EmployeeCount');
+        const membershipTypeInput = document.getElementById('MembershipTypeID');
+        if (employeeCountInput) employeeCountInput.addEventListener('input', calculateFeePreview);
+        if (membershipTypeInput) membershipTypeInput.addEventListener('change', calculateFeePreview);
+
+        const postalInput = document.getElementById('PostalCode');
+        if (postalInput) {
+            postalInput.addEventListener('input', function (e) {
+                let val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                if (val.length > 3) val = val.substring(0, 3) + ' ' + val.substring(3, 6);
+                e.target.value = val;
+            });
+        }
+
+        const phoneInput = document.getElementById('ContactPhone');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function () {
+                this.value = this.value.replace(/\D/g, '').substring(0, 10);
+            });
+        }
+
+        const extensionInput = document.getElementById('ContactExtension');
+        if (extensionInput) {
+            extensionInput.addEventListener('input', function () {
+                this.value = this.value.replace(/\D/g, '').substring(0, 10);
+            });
+        }
+
+        const urlFields = ['WebsiteUrl', 'LinkedInUrl', 'InstagramUrl', 'FacebookUrl'];
+        urlFields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('blur', function () {
+                    let val = this.value.trim();
+                    if (val !== '' && !/^https?:\/\//i.test(val)) this.value = 'https://' + val;
+                });
+            }
+        });
+
+        document.getElementById('addSubCategoryModal').addEventListener('show.bs.modal', function () {
+            const dropdown = document.getElementById('modalCategoryID');
+            dropdown.innerHTML = '<option value="">-- Choose Category --</option>';
+            document.querySelectorAll('.classification-group-header').forEach(header => {
+                dropdown.innerHTML += `<option value="${header.getAttribute('data-category-id')}">${header.innerText}</option>`;
+            });
+        });
+
+        function submitCategory() {
+            const name = document.getElementById('newCategoryName').value;
+            if (!name) return;
+            $.post('/Classifications/AddCategoryAJAX', { name: name }, function (data) {
+                const html = `<div class="col-md-4 mb-3" id="cat_group_${data.id}">
+                    <div class="fw-bold classification-group-header" data-category-id="${data.id}">${data.name}</div>
+                    <div class="sub-container"></div></div>`;
+                document.getElementById('classificationContainer').insertAdjacentHTML('beforeend', html);
+                bootstrap.Modal.getInstance(document.getElementById('addCategoryModal')).hide();
+                document.getElementById('newCategoryName').value = "";
+            });
+        }
+
+        function submitSubCategory() {
+            const catId = document.getElementById('modalCategoryID').value;
+            const name = document.getElementById('newSubCategoryName').value;
+            if (!catId || !name) return;
+            $.post('/Classifications/AddSubCategoryAJAX', { name: name, categoryID: catId }, function (data) {
+                const container = document.querySelector(`#cat_group_${catId} .sub-container`);
+                const html = `<div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="SelectedSubCategoryIDs" value="${data.id}" id="sub_${data.id}" checked />
+                    <label class="form-check-label" for="sub_${data.id}">${data.name}</label></div>`;
+                container.insertAdjacentHTML('beforeend', html);
+                bootstrap.Modal.getInstance(document.getElementById('addSubCategoryModal')).hide();
+                document.getElementById('newSubCategoryName').value = "";
+            });
+        }
+
+        function getSelectedText(id) {
+            const el = document.getElementById(id);
+            if (!el) return "-";
+
+            if (el.tagName.toLowerCase() === "select") {
+                return el.options[el.selectedIndex]?.text?.trim() || "-";
+            }
+
+            const val = el.value?.trim();
+            return val ? val : "-";
+        }
+
+        function getCheckedText(id) {
+            const el = document.getElementById(id);
+            if (!el) return "No";
+            return el.checked ? "Yes" : "No";
+        }
+
+        function getSelectedCategoriesText() {
+            const checked = document.querySelectorAll('input[name="SelectedSubCategoryIDs"]:checked');
+            if (!checked.length) return "-";
+
+            const values = [];
+            checked.forEach(cb => {
+                const label = document.querySelector(`label[for="${cb.id}"]`);
+                const group = cb.closest('.col-md-4');
+                const header = group ? group.querySelector('.classification-group-header') : null;
+                const category = header ? header.textContent.trim() : '';
+                const sub = label ? label.textContent.trim() : '';
+
+                if (category && sub) {
+                    values.push(`${category}: ${sub}`);
+                }
+            });
+
+            return values.length ? values.join(", ") : "-";
+        }
+
+        function confirmSave() {
+            var form = $('#memberEditForm');
+            var isValid = form.valid();
+
+            var checkedCount = $('input[name="SelectedSubCategoryIDs"]:checked').length;
+            var isCategoryValid = checkedCount > 0;
+
+            if (!isCategoryValid) {
+                $('#classificationContainer').addClass('border border-danger rounded p-2');
+                $('#classificationError').show();
+            } else {
+                $('#classificationContainer').removeClass('border border-danger rounded p-2');
+                $('#classificationError').hide();
+            }
+
+            if (!isValid || !isCategoryValid) {
+                var invalidFields = $('.input-validation-error');
+
+                if (invalidFields.length > 0) {
+                    var firstField = invalidFields.first();
+                    $('html, body').animate({
+                        scrollTop: firstField.offset().top - 150
+                    }, 400);
+
+                    setTimeout(function () { firstField.focus(); }, 450);
+                }
+
+                var errorList = [];
+                $('.field-validation-error').each(function () {
+                    var errorText = $(this).text().trim();
+                    if (errorText && !errorList.includes(errorText)) {
+                        errorList.push(errorText);
+                    }
+                });
+
+                if (!isCategoryValid) {
+                    errorList.push("Category (Select at least one subcategory)");
+                }
+
+                const toastEl = document.getElementById('notlToast');
+                if (toastEl && errorList.length > 0) {
+                    document.getElementById('toastHeader').className = "toast-header toast-header-error text-white";
+                    document.getElementById('toastIcon').className = "fa-solid fa-circle-exclamation me-2";
+                    document.getElementById('toastTitle').innerText = "Missing Required Fields";
+                    document.getElementById('toastMessage').innerHTML =
+                        "Please complete the following before saving:<br/><ul class='mt-2 mb-0 ps-3'><li>" +
+                        errorList.join("</li><li>") + "</li></ul>";
+
+                    const toast = new bootstrap.Toast(toastEl, { autohide: true, delay: 8000 });
+                    toast.show();
+                }
+
+                return;
+            }
+
+            document.getElementById('reviewBusinessName').innerText = getSelectedText('BusinessName');
+            document.getElementById('reviewStreetAddress').innerText = getSelectedText('StreetAddress');
+            document.getElementById('reviewCity').innerText = getSelectedText('City');
+            document.getElementById('reviewProvince').innerText = getSelectedText('Province');
+            document.getElementById('reviewPostalCode').innerText = getSelectedText('PostalCode');
+            document.getElementById('reviewEmployeeCount').innerText = getSelectedText('EmployeeCount');
+            document.getElementById('reviewMembershipType').innerText = getSelectedText('MembershipTypeID');
+            document.getElementById('reviewAnnualFee').innerText = getSelectedText('AnnualFee');
+            document.getElementById('reviewRenewalDate').innerText = getSelectedText('RenewalDate');
+            document.getElementById('reviewMembershipStatus').innerText = getSelectedText('MembershipStatusID');
+            document.getElementById('reviewCancellationReason').innerText = getSelectedText('CancellationReasonID');
+
+            document.getElementById('reviewContactFirstName').innerText = getSelectedText('ContactFirstName');
+            document.getElementById('reviewContactMiddleName').innerText = getSelectedText('ContactMiddleName');
+            document.getElementById('reviewContactLastName').innerText = getSelectedText('ContactLastName');
+            document.getElementById('reviewContactEmail').innerText = getSelectedText('ContactEmail');
+            document.getElementById('reviewContactPhone').innerText = getSelectedText('ContactPhone');
+            document.getElementById('reviewContactExtension').innerText = getSelectedText('ContactExtension');
+            document.getElementById('reviewContactJobTitle').innerText = getSelectedText('ContactJobTitle');
+
+            document.getElementById('reviewWebsiteUrl').innerText = getSelectedText('WebsiteUrl');
+            document.getElementById('reviewLinkedInUrl').innerText = getSelectedText('LinkedInUrl');
+            document.getElementById('reviewInstagramUrl').innerText = getSelectedText('InstagramUrl');
+            document.getElementById('reviewFacebookUrl').innerText = getSelectedText('FacebookUrl');
+            document.getElementById('reviewDiscountProgram').innerText = getCheckedText('IsDiscountParticipant');
+
+            document.getElementById('reviewCategories').innerText = getSelectedCategoriesText();
+            document.getElementById('reviewNewNote').innerText = getSelectedText('NewNote');
+
+            new bootstrap.Modal(document.getElementById('saveConfirmModal')).show();
+        }
+
+        function executeSaveSubmit() {
+            document.getElementById('memberEditForm').submit();
+        }
+    </script>
+}

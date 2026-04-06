@@ -1,0 +1,358 @@
+/* --- 1. CORE VARIABLES (Industrial Palette) --- */
+:root {
+    --notl-blue: #253A63;
+    --notl-grey: #6A727D;
+    --notl-red: #A70303;
+    --notl-sky: #C3D5DD;
+    --notl-night: #282828;
+}
+
+html, body {
+    overflow-x: hidden;
+}
+
+/* --- 2. TYPOGRAPHY & UTILS --- */
+.text-notl-blue {
+    color: var(--notl-blue) !important;
+}
+
+.text-notl-red {
+    color: var(--notl-red) !important;
+}
+
+.page-title {
+    color: var(--notl-blue);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-left: 8px solid var(--notl-red);
+    padding-left: 15px;
+}
+
+/* --- 3. INDUSTRIAL TABLE PANEL --- */
+.industrial-panel {
+    border: 1px solid var(--notl-grey);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+    border-radius: 4px;
+    background: white;
+    overflow: hidden;
+}
+
+    /* Ensure table headers are visible and high contrast */
+    .industrial-panel th {
+        border-bottom: 2px solid var(--notl-sky);
+        vertical-align: middle;
+        padding: 12px 16px;
+    }
+
+    .industrial-panel td {
+        padding: 12px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+.page-table-wrap {
+    max-height: 560px;
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+    .page-table-wrap thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f8f9fa;
+    }
+
+/* --- 4. STATUS CHIPS (Fixes Contrast Errors) --- */
+/* These specific hex codes pass WCAG AA/AAA on light backgrounds */
+.status-chip {
+    display: inline-block;
+    width: 110px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.status-active {
+    background-color: #d1e7dd;
+    color: #0f5132;
+    border-color: #a3cfbb;
+}
+
+.status-pending {
+    background-color: #fff3cd;
+    color: #997404;
+    border-color: #ffecb5;
+}
+
+.status-expired {
+    background-color: #f8d7da;
+    color: #842029;
+    border-color: #f1aeb5;
+}
+
+.status-archived {
+    background-color: #e2e3e5;
+    color: #41464b;
+    border-color: #c6c8ca;
+}
+
+.status-cancelled {
+    background-color: #fff7ed;
+    color: #c2410c;
+    border-color: #fdba74;
+}
+
+.status-default {
+    background-color: #f8f9fa;
+    color: #495057;
+    border-color: #dee2e6;
+}
+
+/* --- 5. ACTION BUTTONS (Fixes Vertical Stacking) --- */
+/* This forces the buttons to sit in a row */
+.action-group {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+/* Standard Brand Button */
+.btn-notl-blue {
+    background-color: var(--notl-blue);
+    border-color: var(--notl-blue);
+    color: white;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+}
+
+    .btn-notl-blue:hover {
+        background-color: #3b5485;
+        border-color: #3b5485;
+        color: #fff;
+    }
+
+/* Outline Buttons (Edit/Details) */
+/* --- Industrial Outline (Standard Actions) --- */
+.btn-outline-secondary,
+.btn-outline-notl {
+    border: 2px solid #282828 !important;
+    color: #282828 !important;
+    background-color: #ffffff;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+    .btn-outline-secondary:hover,
+    .btn-outline-notl:hover {
+        background-color: var(--notl-blue) !important;
+        border-color: var(--notl-blue) !important;
+        color: #ffffff !important;
+    }
+
+/* Danger Button (Delete) */
+.btn-outline-danger-notl {
+    border: 2px solid var(--notl-red) !important;
+    color: var(--notl-red) !important;
+    background-color: transparent;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+    .btn-outline-danger-notl:hover {
+        background-color: var(--notl-red);
+        color: #ffffff !important;
+    }
+
+/* --- 6. CUSTOM INDUSTRIAL MODALS --- */
+
+/* Harder edges and brand-consistent shadow */
+.modal-content {
+    border-radius: 4px;
+    border: 2px solid var(--notl-blue);
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.15);
+}
+
+/* Header styling using Brand Blue */
+.modal-header {
+    background-color: var(--notl-blue);
+    color: white;
+    border-bottom: 4px solid var(--notl-red);
+    border-radius: 0;
+}
+
+/* Ensure the 'X' close button is white and high contrast */
+.btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.modal-title {
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Body and Input styling */
+.modal-body {
+    background-color: #ffffff;
+    padding: 2rem;
+}
+
+    .modal-body label {
+        color: var(--notl-blue);
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+
+    .modal-body .form-control,
+    .modal-body .form-select {
+        border-radius: 0;
+        border: 1px solid var(--notl-sky);
+        padding: 0.75rem;
+    }
+
+        .modal-body .form-control:focus {
+            border-color: var(--notl-blue);
+            box-shadow: none;
+            background-color: #f8f9fa;
+        }
+
+/* Footer styling */
+.modal-footer {
+    border-top: 1px solid var(--notl-sky);
+    background-color: #f8f9fa;
+    padding: 1rem;
+}
+
+/* Success/Restore variation for the header */
+.modal-header-restore {
+    background-color: #157347 !important;
+    border-bottom: 4px solid #a3cfbb !important;
+}
+
+/* Tooltip Styling (Matches Industrial Look) */
+.tooltip-inner {
+    background-color: var(--notl-night);
+    border-radius: 2px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border: 1px solid var(--notl-grey);
+}
+
+/* --- EXTRA MODAL POLISH --- */
+#feedbackModal .modal-body {
+    border-left: 10px solid var(--notl-sky);
+    margin: 10px;
+}
+
+#feedbackModal .btn-notl-blue {
+    border-radius: 0;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+    transition: all 0.2s;
+}
+
+    #feedbackModal .btn-notl-blue:active {
+        box-shadow: none;
+        transform: translate(2px, 2px);
+    }
+
+/* --- CUSTOM INDUSTRIAL TOASTS --- */
+.toast-container {
+    pointer-events: none;
+}
+
+    .toast-container .toast {
+        pointer-events: auto;
+    }
+
+.notl-toast-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.notl-toast {
+    border-radius: 0px !important;
+    border: 2px solid var(--notl-blue);
+    background-color: #ffffff;
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.15);
+    min-width: 350px;
+}
+
+    .notl-toast .toast-header {
+        border-radius: 0;
+        padding: 0.75rem 1rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+/* Success Toast Header (Green) */
+.toast-header-success {
+    background-color: #0f5132 !important;
+    border-bottom: 4px solid #a3cfbb !important;
+}
+
+/* Error Toast Header (Red) */
+.toast-header-error {
+    background-color: var(--notl-red) !important;
+    border-bottom: 4px solid #ff0000 !important;
+}
+
+.notl-toast .toast-body {
+    padding: 1.25rem;
+    color: var(--notl-night);
+    font-weight: 600;
+}
+
+/* Custom Industrial Spinner */
+.spinner-border-sm {
+    border-width: 0.2em;
+    color: var(--notl-sky);
+}
+
+#loadingToast .toast-body {
+    background-color: #fcfcfc;
+    font-style: italic;
+}
+
+h2.modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+/* Using Charcoal Night (#282828) ensures WCAG AAA compliance on light backgrounds */
+.text-notl-night {
+    color: #282828 !important;
+}
+
+/* Alternatively, use Deep Sea Blue (#253A63) for an industrial look */
+.text-notl-blue {
+    color: #253A63 !important;
+}
+
+.navbar-nav .nav-link {
+    color: #253A63 !important;
+    font-weight: 700;
+}
+
+    .navbar-nav .nav-link:hover,
+    .navbar-nav .nav-link.active {
+        color: #282828 !important;
+        border-bottom: 3px solid #A70303;
+    }
+
+.form-control::placeholder {
+    color: #282828 !important;
+    opacity: 0.75;
+}

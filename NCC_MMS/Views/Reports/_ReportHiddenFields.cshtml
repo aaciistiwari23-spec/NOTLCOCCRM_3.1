@@ -1,0 +1,26 @@
+﻿@model NCC_MMS.ViewModels.ReportBuilderVM
+
+<input type="hidden" asp-for="ReportType" />
+<input type="hidden" asp-for="SearchString" />
+<input type="hidden" asp-for="MembershipStatusID" />
+<input type="hidden" asp-for="MembershipCategoryID" />
+<input type="hidden" asp-for="MembershipSubCategoryID" />
+<input type="hidden" asp-for="MembershipTypeID" />
+<input type="hidden" asp-for="CancellationReasonID" />
+<input type="hidden" asp-for="MemberID" />
+<input type="hidden" asp-for="City" />
+<input type="hidden" asp-for="ActiveDiscountsOnly" />
+<input type="hidden" asp-for="DiscountParticipantOnly" />
+<input type="hidden" asp-for="RenewalWindowDays" />
+<input type="hidden" asp-for="FromDate" />
+<input type="hidden" asp-for="ToDate" />
+<input type="hidden" asp-for="ComparisonMetric" />
+<input type="hidden" asp-for="CompareYear1" />
+<input type="hidden" asp-for="CompareYear2" />
+<input type="hidden" asp-for="CompareMode" />
+<input type="hidden" asp-for="YearOverYearViewType" />
+
+@foreach (var col in Model.SelectedColumns)
+{
+    <input type="hidden" name="SelectedColumns" value="@col" />
+}

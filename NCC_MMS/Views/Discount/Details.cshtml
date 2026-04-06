@@ -1,0 +1,154 @@
+﻿@model NCC_MMS.Models.DiscountOffer
+
+@{
+    ViewData["Title"] = "Discount Details";
+    var primary = Model.OfferingMember?.Contacts?.OrderBy(c => c.ID).FirstOrDefault();
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="page-title m-0">@Model.Title</h1>
+        <div class="text-muted">
+            <i class="fa-solid fa-tags me-1"></i>
+            Chamber Member Discount Offer
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.ID" asp-route-returnURL="@ViewData["returnURL"]" class="btn btn-notl-blue">
+            <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+        </a>
+        <a href="@ViewData["returnURL"]" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-bold">Offer Details</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Title</dt>
+                    <dd class="col-sm-8">@Model.Title</dd>
+
+                    <dt class="col-sm-4">Description</dt>
+                    <dd class="col-sm-8">@Model.Description</dd>
+
+                    <dt class="col-sm-4">Promo Code</dt>
+                    <dd class="col-sm-8">
+                        @(string.IsNullOrWhiteSpace(Model.PromoCode) ? "-" : Model.PromoCode)
+                    </dd>
+
+                    <dt class="col-sm-4">Start Date</dt>
+                    <dd class="col-sm-8">@Model.StartDate.ToString("yyyy-MM-dd")</dd>
+
+                    <dt class="col-sm-4">End Date</dt>
+                    <dd class="col-sm-8">
+                        @(Model.EndDate.HasValue? Model.EndDate.Value.ToString("yyyy-MM-dd") : "-")
+                    </dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="status-chip @(Model.IsActive ? "status-active" : "status-default")">
+                            @(Model.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-header bg-white fw-bold">Offering Member</div>
+            <div class="card-body">
+                @if (Model.OfferingMember == null)
+                {
+                    <div class="text-muted">No offering member linked.</div>
+                }
+                else
+                {
+                    <div class="fw-semibold text-notl-blue">@Model.OfferingMember.BusinessName</div>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Primary Contact</div>
+            <div class="card-body">
+                @if (primary == null)
+                {
+                    <div class="text-muted">No contact on file.</div>
+                }
+                else
+                {
+                    <div class="fw-semibold mb-2">@primary.Summary</div>
+
+                    <div class="mb-2">
+                        <div class="text-muted small">Email</div>
+                        <div>
+                            <a href="mailto:@primary.Email" class="text-decoration-none">@primary.Email</a>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="text-muted small">Phone</div>
+                        <div>
+                            <a href="tel:@primary.Phone" class="text-decoration-none">@primary.PhoneFormatted</a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-muted small">Job Title</div>
+                        <div>@(string.IsNullOrWhiteSpace(primary.JobTitle) ? "-" : primary.JobTitle)</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">Terms and Redemption</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="text-muted small mb-1">Terms / Restrictions</div>
+                        <div>
+                            @if (string.IsNullOrWhiteSpace(Model.Terms))
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                            else
+                            {
+                                @Model.Terms
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-muted small mb-1">Redemption Link</div>
+                        <div>
+                            @if (string.IsNullOrWhiteSpace(Model.RedemptionUrl))
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                            else
+                            {
+                                var redemptionUrl = Model.RedemptionUrl.StartsWith("http")
+                                ? Model.RedemptionUrl
+                                : "https://" + Model.RedemptionUrl;
+
+                                <a href="@redemptionUrl" target="_blank" class="text-decoration-none">
+                                    Open Redemption Link
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

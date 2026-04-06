@@ -1,0 +1,55 @@
+﻿@model NCC_MMS.ViewModels.StaffLoginVM
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Staff Login";
+}
+
+<div class="text-center mb-4">
+    <div class="auth-icon-wrap mb-3 mx-auto">
+        <i class="fa-solid fa-building-shield"></i>
+    </div>
+    <h2 class="fw-bold text-notl-blue mb-1">Staff Login</h2>
+    <div class="text-muted">Access the Chamber CRM securely</div>
+</div>
+
+<form asp-action="StaffLogin" method="post" novalidate>
+    @Html.AntiForgeryToken()
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3"></div>
+    }
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label fw-bold"></label>
+        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter staff email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label fw-bold"></label>
+        <input asp-for="Password" class="form-control form-control-lg" placeholder="Enter password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="form-check">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
+
+        <a asp-action="ForgotPassword" asp-route-userType="staff" class="small text-decoration-none">
+            Forgot password?
+        </a>
+    </div>
+
+    <div class="d-grid">
+        <button type="submit" class="btn btn-notl-blue btn-lg">
+            <i class="fa-solid fa-right-to-bracket me-2"></i>LOGIN
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,112 @@
+﻿@model NCC_MMS.ViewModels.MemberUserMapVM
+@{
+    ViewData["Title"] = "Member Portal Mapping";
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="page-title m-0">Member Portal Mapping</h1>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger shadow-sm border-0">
+            <div class="fw-bold mb-1">Please fix the following:</div>
+            <div asp-validation-summary="All" class="mb-0"></div>
+        </div>
+    }
+
+    <div class="industrial-panel p-4 mb-4">
+        <div class="row g-3">
+            <div class="col-lg-5">
+                <label asp-for="MemberID" class="form-label fw-bold"></label>
+                <select form="mappingForm" asp-for="MemberID" asp-items="Model.MemberList" class="form-select">
+                    <option value="">Select Member</option>
+                </select>
+            </div>
+
+            <div class="col-lg-5">
+                <label asp-for="IdentityUserId" class="form-label fw-bold"></label>
+                <select form="mappingForm" asp-for="IdentityUserId" asp-items="Model.UserList" class="form-select">
+                    <option value="">Select Member Portal User</option>
+                </select>
+            </div>
+
+            <div class="col-lg-2 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    <input form="mappingForm" asp-for="PortalAccessEnabled" class="form-check-input" />
+                    <label asp-for="PortalAccessEnabled" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+
+        <form id="mappingForm" asp-action="Index" method="post" class="mt-4 d-flex flex-wrap gap-2">
+            @Html.AntiForgeryToken()
+            <button type="submit" name="actionButton" value="Save" class="btn btn-notl-blue">
+                <i class="fa-solid fa-link me-2"></i>Save Mapping
+            </button>
+            <button type="submit" name="actionButton" value="Clear" class="btn btn-outline-danger-notl">
+                <i class="fa-solid fa-link-slash me-2"></i>Clear Mapping
+            </button>
+        </form>
+    </div>
+
+    <div class="industrial-panel overflow-hidden">
+        <div class="p-3 border-bottom bg-light fw-bold">
+            Existing Member Portal Mappings
+        </div>
+
+        <div class="page-table-wrap">
+            <table class="table mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Business</th>
+                        <th>Status</th>
+                        <th>Portal User</th>
+                        <th>Portal Access</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.ExistingMappings.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-muted">No members found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var row in Model.ExistingMappings)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@row.BusinessName</td>
+                                <td>
+                                    <span class="status-chip
+                                                @(row.StatusName == "Active" ? "status-active" :
+                                                                                    row.StatusName == "Pending" ? "status-pending" :
+                                                                                    row.StatusName == "Expired" ? "status-expired" :
+                                                                                    row.StatusName == "Archived" ? "status-archived" :
+                                                                                    row.StatusName == "Cancelled" ? "status-cancelled" : "status-default")">
+                                @row.StatusName
+                            </span>
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(row.IdentityUserEmail) ? "-" : row.IdentityUserEmail)</td>
+                        <td>
+                            @if (row.PortalAccessEnabled)
+                                    {
+                                        <span class="badge bg-success">Enabled</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Disabled</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,272 @@
+﻿@model NCC_MMS.ViewModels.HelpPageVM
+
+@{
+    ViewData["Title"] = "Help";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="page-title m-0">Help & User Guide</h1>
+        <div class="text-muted mt-2">
+            Guidance for managing members, categories, discounts, archived records, and CSV processes.
+        </div>
+    </div>
+</div>
+
+<div class="accordion" id="helpAccordion">
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingOverview">
+            <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOverview" aria-expanded="true" aria-controls="collapseOverview">
+                System Overview
+            </button>
+        </h2>
+        <div id="collapseOverview" class="accordion-collapse collapse show" aria-labelledby="headingOverview" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <p>
+                    This system is used to manage Chamber member records, primary contacts, categories and subcategories,
+                    discount offers, archived members, reporting, and day-to-day administrative tracking.
+                </p>
+                <p class="mb-0">
+                    All records are maintained by authorized Chamber staff to support accurate internal operations,
+                    reporting, and member service management.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingMembers">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMembers" aria-expanded="false" aria-controls="collapseMembers">
+                Creating a New Member
+            </button>
+        </h2>
+        <div id="collapseMembers" class="accordion-collapse collapse" aria-labelledby="headingMembers" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <ol class="mb-0">
+                    <li>Open the <strong>Member</strong> page.</li>
+                    <li>Select <strong>Create Member</strong>.</li>
+                    <li>Enter the business information, membership information, and primary contact details.</li>
+                    <li>Select at least one <strong>Category / Subcategory</strong>.</li>
+                    <li>Add an initial note if needed.</li>
+                    <li>Review the entered details and confirm to save the record.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingEdit">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEdit" aria-expanded="false" aria-controls="collapseEdit">
+                Editing an Existing Member
+            </button>
+        </h2>
+        <div id="collapseEdit" class="accordion-collapse collapse" aria-labelledby="headingEdit" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <ol class="mb-0">
+                    <li>Open the <strong>Member</strong> page.</li>
+                    <li>Use search, filters, or sorting to locate the business.</li>
+                    <li>Open the member record and select <strong>Edit</strong>.</li>
+                    <li>Update the required fields.</li>
+                    <li>Add a note if the change should be recorded in note history.</li>
+                    <li>Review the entered details and confirm to save the changes.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingSearch">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSearch" aria-expanded="false" aria-controls="collapseSearch">
+                Searching, Filtering, and Sorting Members
+            </button>
+        </h2>
+        <div id="collapseSearch" class="accordion-collapse collapse" aria-labelledby="headingSearch" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <ol class="mb-0">
+                    <li>Open the <strong>Member</strong> page.</li>
+                    <li>Select <strong>Filter/Search</strong>.</li>
+                    <li>Search by business name.</li>
+                    <li>Optional filters include status, city, category, subcategory, and renewal date range.</li>
+                    <li>Select <strong>Apply</strong> to show matching records.</li>
+                    <li>Select a column heading to sort the list by Business, Contact, City, Renewal, Status, or Category.</li>
+                    <li>Select <strong>Clear</strong> to remove all filters.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingCancelled">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCancelled" aria-expanded="false" aria-controls="collapseCancelled">
+                Cancelling a Membership
+            </button>
+        </h2>
+        <div id="collapseCancelled" class="accordion-collapse collapse" aria-labelledby="headingCancelled" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <ol class="mb-0">
+                    <li>Edit the member record.</li>
+                    <li>Change the membership status to <strong>Cancelled</strong>.</li>
+                    <li>Select an appropriate <strong>Cancellation Reason</strong>.</li>
+                    <li>Save the record.</li>
+                </ol>
+                <p class="mt-3 mb-0">
+                    A cancellation reason is required whenever a membership is marked as Cancelled.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingArchive">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseArchive" aria-expanded="false" aria-controls="collapseArchive">
+                Archiving, Restoring, and Permanent Deletion
+            </button>
+        </h2>
+        <div id="collapseArchive" class="accordion-collapse collapse" aria-labelledby="headingArchive" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <div class="mb-3">
+                    <div class="fw-bold">Archive a Member</div>
+                    <ol class="mb-0">
+                        <li>Open the member record.</li>
+                        <li>Members with <strong>Expired</strong> or <strong>Cancelled</strong> status may be archived.</li>
+                        <li>Select <strong>Archive</strong> and confirm.</li>
+                    </ol>
+                </div>
+
+                <div class="mb-3">
+                    <div class="fw-bold">Restore a Member</div>
+                    <ol class="mb-0">
+                        <li>Open the <strong>Archive</strong> page.</li>
+                        <li>Locate the archived record.</li>
+                        <li>Select <strong>Restore</strong> and confirm.</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <div class="fw-bold">Delete Permanently</div>
+                    <ol class="mb-0">
+                        <li>Open the <strong>Archive</strong> page.</li>
+                        <li>Use the delete action only when a record must be removed permanently.</li>
+                        <li>Confirm the deletion.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingCategories">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCategories" aria-expanded="false" aria-controls="collapseCategories">
+                Managing Categories and Subcategories
+            </button>
+        </h2>
+        <div id="collapseCategories" class="accordion-collapse collapse" aria-labelledby="headingCategories" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <ol class="mb-0">
+                    <li>Open the <strong>Classifications</strong> page.</li>
+                    <li>Add a new category when a new business grouping is required.</li>
+                    <li>Add subcategories under the correct parent category.</li>
+                    <li>Edit names inline where updates are needed.</li>
+                    <li>Delete only when the category or subcategory is no longer assigned or required.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingDiscounts">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDiscounts" aria-expanded="false" aria-controls="collapseDiscounts">
+                Creating and Managing Discount Offers
+            </button>
+        </h2>
+        <div id="collapseDiscounts" class="accordion-collapse collapse" aria-labelledby="headingDiscounts" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <ol class="mb-0">
+                    <li>Open the <strong>Discount</strong> page.</li>
+                    <li>Select <strong>Create Offer</strong>.</li>
+                    <li>Select the offering member.</li>
+                    <li>Enter the title, description, effective dates, and any optional promo code, terms, or redemption link.</li>
+                    <li>Save the record.</li>
+                    <li>Use the Discount page filters to locate, review, edit, or remove offers when needed.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingDashboard">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDashboard" aria-expanded="false" aria-controls="collapseDashboard">
+                Using the Dashboard and Analytics Pages
+            </button>
+        </h2>
+        <div id="collapseDashboard" class="accordion-collapse collapse" aria-labelledby="headingDashboard" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <ul class="mb-0">
+                    <li><strong>Dashboard</strong> provides quick operational visibility and shortcut access to filtered lists.</li>
+                    <li><strong>Analytics</strong> provides management-focused summaries for revenue, category distribution, cancellation patterns, and discount activity.</li>
+                    <li>Both pages are intended to support reporting, planning, and operational review.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="headingCsv">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCsv" aria-expanded="false" aria-controls="collapseCsv">
+                CSV Import and Export
+            </button>
+        </h2>
+        <div id="collapseCsv" class="accordion-collapse collapse" aria-labelledby="headingCsv" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <div class="mb-3">
+                    <div class="fw-bold">Import</div>
+                    <ol class="mb-0">
+                        <li>Open the <strong>Member</strong> page.</li>
+                        <li>Select <strong>Upload CSV</strong>.</li>
+                        <li>Choose a file that matches the required column structure.</li>
+                        <li>Start the import.</li>
+                        <li>Review the result message for created, updated, or skipped records.</li>
+                    </ol>
+                </div>
+
+                <div class="mb-3">
+                    <div class="fw-bold">Export</div>
+                    <ol class="mb-0">
+                        <li>Open the <strong>Member</strong> page.</li>
+                        <li>Apply filters if needed.</li>
+                        <li>Open <strong>Export Reports</strong>.</li>
+                        <li>Choose the required export option, such as current results, renewal reporting, or cancelled members.</li>
+                    </ol>
+                </div>
+
+                <div class="mb-0">
+                    <a asp-action="CsvGuide" class="btn btn-outline-secondary">
+                        Open CSV Guide
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0">
+        <h2 class="accordion-header" id="headingRules">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRules" aria-expanded="false" aria-controls="collapseRules">
+                Business Rules and System Behaviour
+            </button>
+        </h2>
+        <div id="collapseRules" class="accordion-collapse collapse" aria-labelledby="headingRules" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <ul class="mb-0">
+                    <li>Business names should remain unique to avoid duplicate records.</li>
+                    <li>Cancelled memberships require a cancellation reason.</li>
+                    <li>Categories and subcategories should be maintained carefully because they affect filtering, reporting, and CSV processing.</li>
+                    <li>Discount offers are managed internally by authorized staff.</li>
+                    <li>Archived records are managed separately from active records.</li>
+                    <li>Where supported, navigation returns users to the page or filtered list they came from.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>

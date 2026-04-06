@@ -1,0 +1,52 @@
+﻿<partial name="_PageSizeModal" />
+
+<nav aria-label="Page navigation">
+    <div class="container-fluid justify-content-center">
+        @{
+            if (Model.TotalPages == 0)
+            {
+                <ul class="pagination justify-content-center pagination-sm" style="margin:20px 0">
+                    <li class="page-item active">
+                        <button type="button" title="Click to change page size."
+                                data-bs-toggle="modal" data-bs-target="#pageSizeModal"
+                                class="btn page-link">
+                            No Data to Show
+                        </button>
+                    </li>
+                </ul>
+            }
+            else if (Model.TotalPages == 1)
+            {
+                <ul class="pagination justify-content-center pagination-sm" style="margin:20px 0">
+                    <li class="page-item active">
+                        <button type="button" title="Click to change page size."
+                                data-bs-toggle="modal" data-bs-target="#pageSizeModal"
+                                class="btn page-link">
+                            Page @Model.PageIndex of @Model.TotalPages
+                        </button>
+                    </li>
+                </ul>
+            }
+            else
+            {
+                <ul class="pagination justify-content-center pagination-sm" style="margin:20px 0">
+                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                        <button type="submit" name="page" value="@(Model.PageIndex - 1)" class="btn page-link">Previous</button>
+                    </li>
+
+                    <li class="page-item active">
+                        <button type="button" title="Click to change page size."
+                                data-bs-toggle="modal" data-bs-target="#pageSizeModal"
+                                class="btn page-link">
+                            Page @Model.PageIndex of @Model.TotalPages
+                        </button>
+                    </li>
+
+                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                        <button type="submit" name="page" value="@(Model.PageIndex + 1)" class="btn page-link">Next</button>
+                    </li>
+                </ul>
+            }
+        }
+    </div>
+</nav>

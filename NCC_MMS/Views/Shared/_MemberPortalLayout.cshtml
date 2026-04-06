@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NOTL Member Portal</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/memberportal.css" asp-append-version="true" />
+</head>
+<body class="member-portal-body">
+    @{
+        string currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+    }
+
+    <div class="member-portal-shell">
+        <header class="member-portal-header">
+            <div class="member-portal-header-row">
+                <div class="member-portal-brand-wrap">
+                    <div class="member-portal-brand">NOTL Chamber</div>
+                    <div class="member-portal-subtitle">Member Portal</div>
+                </div>
+
+                <a asp-controller="MemberPortal"
+                   asp-action="Help"
+                   class="member-portal-help-link @(currentAction == "Help" ? "active" : "")"
+                   title="Help">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>Help</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="member-portal-main">
+            @RenderBody()
+        </main>
+
+        <nav class="member-portal-bottom-nav member-portal-bottom-nav-5">
+            <a asp-controller="MemberPortal" asp-action="Index"
+               class="@(currentAction == "Index" ? "active" : "")">
+                <div><i class="fa-solid fa-house"></i></div>
+                <div>Home</div>
+            </a>
+
+            <a asp-controller="MemberPortal" asp-action="Discounts"
+               class="@(currentAction == "Discounts" || currentAction == "DiscountDetails" ? "active" : "")">
+                <div><i class="fa-solid fa-tags"></i></div>
+                <div>Discounts</div>
+            </a>
+
+            <a asp-controller="MemberPortal" asp-action="MyCard"
+               class="@(currentAction == "MyCard" ? "active" : "")">
+                <div><i class="fa-solid fa-id-card"></i></div>
+                <div>My Card</div>
+            </a>
+
+            <a asp-controller="MemberPortal" asp-action="Status"
+               class="@(currentAction == "Status" ? "active" : "")">
+                <div><i class="fa-solid fa-circle-check"></i></div>
+                <div>Status</div>
+            </a>
+
+            <form asp-controller="Account" asp-action="MemberLogout" method="post" class="member-portal-logout-form">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="member-portal-logout-btn">
+                    <div><i class="fa-solid fa-right-from-bracket"></i></div>
+                    <div>Logout</div>
+                </button>
+            </form>
+        </nav>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

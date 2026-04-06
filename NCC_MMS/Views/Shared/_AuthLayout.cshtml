@@ -1,0 +1,195 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NOTL Chamber</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        body.auth-page {
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, rgba(0, 61, 92, 0.90), rgba(36, 103, 138, 0.84)), url('/images/notl_logo_jpg__1.jpg') center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-overlay {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+        }
+
+        .auth-header {
+            padding: 0.7rem 1rem 0;
+        }
+
+        .auth-header-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .auth-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.9rem;
+            text-decoration: none;
+            color: #fff;
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 18px;
+            padding: 0.7rem 0.95rem;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+            transition: all 0.2s ease;
+        }
+
+            .auth-brand:hover {
+                color: #fff;
+                transform: translateY(-1px);
+            }
+
+        .auth-logo {
+            height: 54px;
+            width: 54px;
+            object-fit: cover;
+            border-radius: 14px;
+            background: #fff;
+            padding: 0.2rem;
+        }
+
+        .auth-brand-title {
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .auth-brand-subtitle {
+            font-size: 0.84rem;
+            color: rgba(255,255,255,0.82);
+            margin-top: 0.15rem;
+            font-weight: 500;
+        }
+
+        .auth-main {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 1.2rem 1rem 1.6rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255,255,255,0.97);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(0,0,0,0.22);
+            border: 1px solid rgba(255,255,255,0.55);
+        }
+
+        .auth-card-top {
+            height: 8px;
+            background: linear-gradient(90deg, #003d5c 0%, #1b6d94 55%, #58a6c9 100%);
+        }
+
+        .auth-card-body {
+            padding: 2rem;
+        }
+
+        .auth-footer {
+            padding: 0 1rem 1.15rem;
+        }
+
+        .auth-footer-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            text-align: center;
+            color: rgba(255,255,255,0.82);
+            font-size: 0.86rem;
+            font-weight: 500;
+        }
+
+        .auth-icon-wrap {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #eef6fb 0%, #dbeef7 100%);
+            color: var(--notl-blue);
+            font-size: 1.45rem;
+            box-shadow: 0 10px 24px rgba(0, 61, 92, 0.12);
+        }
+
+        @@media (max-width: 767.98px) {
+            .auth-header {
+                padding: 0.6rem 0.75rem 0;
+            }
+
+            .auth-main {
+                padding: 1rem 0.75rem 1.2rem;
+            }
+
+            .auth-card-body {
+                padding: 1.35rem;
+            }
+
+            .auth-logo {
+                height: 50px;
+                width: 50px;
+            }
+
+            .auth-brand {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body class="auth-page">
+    <div class="auth-overlay">
+        <header class="auth-header">
+            <div class="auth-header-inner">
+                <a asp-controller="Home" asp-action="Index" class="auth-brand">
+                    <img src="~/images/notl_logo_jpg__1.jpg" alt="NOTL Chamber logo" class="auth-logo" />
+                    <div>
+                        <div class="auth-brand-title">NOTL Chamber</div>
+                        <div class="auth-brand-subtitle">Secure Access</div>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <main class="auth-main">
+            <div class="auth-card">
+                <div class="auth-card-top"></div>
+                <div class="auth-card-body">
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+
+        <footer class="auth-footer">
+            <div class="auth-footer-inner">
+                &copy; 2026 - Niagara-on-the-Lake Chamber of Commerce MMS
+            </div>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

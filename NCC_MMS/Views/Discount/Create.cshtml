@@ -1,0 +1,185 @@
+﻿@model NCC_MMS.ViewModels.DiscountOfferEditVM
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Create Discount Offer";
+    var memberList = ViewData["MemberList"] as SelectList;
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="page-title m-0">Create Discount Offer</h1>
+    <a href="@ViewData["returnURL"]" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back To List
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-start border-danger border-5 mb-3" role="alert">
+        <i class="fa-solid fa-circle-exclamation me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<form id="discountCreateForm" asp-action="Create" method="post" class="mt-3" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnURL" value="@ViewData["returnURL"]" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header bg-white fw-bold">Offering Member</div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label asp-for="OfferingMemberID" class="form-label fw-bold">Offering Member <span class="text-danger">*</span></label>
+                <select class="form-select"
+                        asp-for="OfferingMemberID"
+                        asp-items="@(memberList ?? new SelectList(Enumerable.Empty<SelectListItem>()))">
+                    <option value="">Select a member</option>
+                </select>
+                <span asp-validation-for="OfferingMemberID" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header bg-white fw-bold">Offer Details</div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label fw-bold">Title <span class="text-danger">*</span></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label fw-bold">Description <span class="text-danger">*</span></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="PromoCode" class="form-label fw-bold"></label>
+                    <input asp-for="PromoCode" class="form-control" />
+                    <span asp-validation-for="PromoCode" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="StartDate" class="form-label fw-bold">Start Date <span class="text-danger">*</span></label>
+                    <input asp-for="StartDate" type="date" class="form-control" />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="EndDate" class="form-label fw-bold"></label>
+                    <input asp-for="EndDate" type="date" class="form-control" />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <label asp-for="Terms" class="form-label fw-bold"></label>
+                    <textarea asp-for="Terms" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="Terms" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="RedemptionUrl" class="form-label fw-bold"></label>
+                    <input asp-for="RedemptionUrl" class="form-control" placeholder="https://..." />
+                    <span asp-validation-for="RedemptionUrl" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-check mt-3">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label fw-bold">Active</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4 mb-5">
+        <button type="button" class="btn btn-outline-notl" onclick="autofillDemoDiscount()">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Autofill Demo
+        </button>
+        <button type="button" class="btn btn-notl-blue" onclick="confirmDiscountCreate()">
+            <i class="fa-solid fa-floppy-disk me-1"></i> Save
+        </button>
+        <a href="@ViewData["returnURL"]" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+<div class="modal fade" id="discountCreateConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0">
+            <div class="modal-header text-white">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-circle-check me-2"></i>Review Discount
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2"><strong>Member:</strong> <span id="reviewMember"></span></p>
+                <p class="mb-2"><strong>Title:</strong> <span id="reviewTitle"></span></p>
+                <p class="mb-2"><strong>Description:</strong> <span id="reviewDescription"></span></p>
+                <p class="mb-2"><strong>Promo Code:</strong> <span id="reviewPromo"></span></p>
+                <p class="mb-2"><strong>Start:</strong> <span id="reviewStart"></span></p>
+                <p class="mb-2"><strong>End:</strong> <span id="reviewEnd"></span></p>
+                <p class="mb-2"><strong>Terms:</strong> <span id="reviewTerms"></span></p>
+                <p class="mb-0"><strong>Status:</strong> <span id="reviewStatus"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Back</button>
+                <button type="button" class="btn btn-notl-blue" onclick="submitDiscountCreate()">Confirm Create</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function autofillDemoDiscount() {
+            const memberSelect = document.getElementById('OfferingMemberID');
+
+            if (memberSelect && memberSelect.options.length > 1 && !memberSelect.value) {
+                memberSelect.selectedIndex = 1;
+            }
+
+            document.getElementById('Title').value = '15% Off Lunch Entrées';
+            document.getElementById('Description').value = 'NOTL Chamber members receive 15% off regular-priced lunch entrées when dining in.';
+            document.getElementById('PromoCode').value = 'NOTL15';
+            document.getElementById('StartDate').value = new Date().toISOString().split('T')[0];
+
+            const endDate = new Date();
+            endDate.setMonth(endDate.getMonth() + 3);
+            document.getElementById('EndDate').value = endDate.toISOString().split('T')[0];
+
+            document.getElementById('Terms').value = 'Valid for dine-in only. One redemption per visit. Cannot be combined with other offers.';
+            document.getElementById('RedemptionUrl').value = 'https://www.notlchamber-demo.ca/discounts/lunch-offer';
+            document.getElementById('IsActive').checked = true;
+        }
+
+        function confirmDiscountCreate() {
+            const form = $('#discountCreateForm');
+            if (!form.valid()) return;
+
+            const memberSelect = document.getElementById('OfferingMemberID');
+            document.getElementById('reviewMember').innerText = memberSelect.options[memberSelect.selectedIndex]?.text || '-';
+            document.getElementById('reviewTitle').innerText = document.getElementById('Title').value || '-';
+            document.getElementById('reviewDescription').innerText = document.getElementById('Description').value || '-';
+            document.getElementById('reviewPromo').innerText = document.getElementById('PromoCode').value || '-';
+            document.getElementById('reviewStart').innerText = document.getElementById('StartDate').value || '-';
+            document.getElementById('reviewEnd').innerText = document.getElementById('EndDate').value || '-';
+            document.getElementById('reviewTerms').innerText = document.getElementById('Terms').value || '-';
+            document.getElementById('reviewStatus').innerText = document.getElementById('IsActive').checked ? 'Active' : 'Inactive';
+
+            new bootstrap.Modal(document.getElementById('discountCreateConfirmModal')).show();
+        }
+
+        function submitDiscountCreate() {
+            document.getElementById('discountCreateForm').submit();
+        }
+    </script>
+}

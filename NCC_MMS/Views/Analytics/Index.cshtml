@@ -1,0 +1,635 @@
+﻿@model NCC_MMS.ViewModels.AnalyticsVM
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Analytics";
+
+    var revenueTypeLabels = Model.RevenueByMembershipType.Select(x => x.MembershipTypeName).ToList();
+    var revenueTypeValues = Model.RevenueByMembershipType.Select(x => x.TotalRevenue).ToList();
+
+    var categoryLabels = Model.CategoryBreakdown.Select(x => x.CategoryName).ToList();
+    var categoryValues = Model.CategoryBreakdown.Select(x => x.MemberCount).ToList();
+
+    var cancelLabels = Model.CancellationReasons.Select(x => x.Reason).ToList();
+    var cancelValues = Model.CancellationReasons.Select(x => x.Count).ToList();
+
+    var subCategoryLabels = Model.SubCategoryBreakdown.Select(x => $"{x.CategoryName} - {x.SubCategoryName}").ToList();
+    var subCategoryValues = Model.SubCategoryBreakdown.Select(x => x.MemberCount).ToList();
+
+    var discountLabels = new List<string> { "Providers", "Members Linked", "Active Offers", "Inactive Offers" };
+    var discountValues = new List<int>
+    {
+        Model.DiscountAnalytics.TotalProviders,
+        Model.DiscountAnalytics.MembersLinkedToOffers,
+        Model.DiscountAnalytics.ActiveOffers,
+        Model.DiscountAnalytics.InactiveOffers
+    };
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="page-title m-0">Analytics</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body position-relative">
+                <a asp-action="ExportRevenueSummaryCsv"
+                   class="btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-2"
+                   data-bs-toggle="tooltip"
+                   title="Export CSV">
+                    <i class="fa-solid fa-file-csv"></i>
+                </a>
+                <div class="text-muted small text-uppercase fw-bold">Revenue This Year</div>
+                <div class="display-6 fw-bold text-notl-blue">@Model.RevenueThisYear.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100 border-start border-4 border-success">
+            <div class="card-body position-relative">
+                <a asp-action="ExportActiveRevenueCsv"
+                   class="btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-2"
+                   data-bs-toggle="tooltip"
+                   title="Export CSV">
+                    <i class="fa-solid fa-file-csv"></i>
+                </a>
+                <div class="text-muted small text-uppercase fw-bold">Active Member Revenue</div>
+                <div class="display-6 fw-bold text-success">@Model.ActiveRevenueThisYear.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100" style="border-left: 4px solid #fdba74;">
+            <div class="card-body position-relative">
+                <a asp-action="ExportCancelledRevenueCsv"
+                   class="btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-2"
+                   data-bs-toggle="tooltip"
+                   title="Export CSV">
+                    <i class="fa-solid fa-file-csv"></i>
+                </a>
+                <div class="text-muted small text-uppercase fw-bold">Cancelled Member Revenue</div>
+                <div class="display-6 fw-bold" style="color:#c2410c;">@Model.CancelledRevenueThisYear.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100 analytics-card" data-card-key="revenueType">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <div>
+                    <span>Revenue by Membership Type</span>
+                    @if (Model.RevenueTypeFromDate.HasValue || Model.RevenueTypeToDate.HasValue)
+                    {
+                        <div class="small text-muted fw-normal">
+                            Filter:
+                            @(Model.RevenueTypeFromDate?.ToString("yyyy-MM-dd") ?? "Any")
+                            to
+                            @(Model.RevenueTypeToDate?.ToString("yyyy-MM-dd") ?? "Any")
+                        </div>
+                    }
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="ExportRevenueByMembershipTypeCsv"
+                       asp-route-revenueTypeFromDate="@(Model.RevenueTypeFromDate?.ToString("yyyy-MM-dd"))"
+                       asp-route-revenueTypeToDate="@(Model.RevenueTypeToDate?.ToString("yyyy-MM-dd"))"
+                       class="btn btn-sm btn-outline-secondary"
+                       data-bs-toggle="tooltip"
+                       title="Export CSV">
+                        <i class="fa-solid fa-file-csv"></i>
+                    </a>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            data-bs-toggle="tooltip"
+                            title="Customize view"
+                            onclick="openViewModal('revenueType', 'Revenue by Membership Type')">
+                        <i class="fa-solid fa-chart-column"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body" id="cardBody_revenueType">
+                <div class="default-view">
+                    @if (!Model.RevenueByMembershipType.Any())
+                    {
+                        <div class="text-muted">No membership type data found.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Membership Type</th>
+                                        <th class="text-end">Members</th>
+                                        <th class="text-end">Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.RevenueByMembershipType)
+                                    {
+                                        <tr>
+                                            <td>@item.MembershipTypeName</td>
+                                            <td class="text-end">@item.MemberCount</td>
+                                            <td class="text-end fw-bold">@item.TotalRevenue.ToString("C")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+                <canvas id="chart_revenueType" class="d-none"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100 analytics-card" data-card-key="discountAnalytics">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <div>
+                    <span>Discount Program Analytics</span>
+                    @if (Model.DiscountAnalyticsFromDate.HasValue || Model.DiscountAnalyticsToDate.HasValue)
+                    {
+                        <div class="small text-muted fw-normal">
+                            Filter:
+                            @(Model.DiscountAnalyticsFromDate?.ToString("yyyy-MM-dd") ?? "Any")
+                            to
+                            @(Model.DiscountAnalyticsToDate?.ToString("yyyy-MM-dd") ?? "Any")
+                        </div>
+                    }
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="ExportDiscountAnalyticsCsv"
+                       asp-route-discountAnalyticsFromDate="@(Model.DiscountAnalyticsFromDate?.ToString("yyyy-MM-dd"))"
+                       asp-route-discountAnalyticsToDate="@(Model.DiscountAnalyticsToDate?.ToString("yyyy-MM-dd"))"
+                       class="btn btn-sm btn-outline-secondary"
+                       data-bs-toggle="tooltip"
+                       title="Export CSV">
+                        <i class="fa-solid fa-file-csv"></i>
+                    </a>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            data-bs-toggle="tooltip"
+                            title="Customize view"
+                            onclick="openViewModal('discountAnalytics', 'Discount Program Analytics')">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body" id="cardBody_discountAnalytics">
+                <div class="default-view">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="border rounded p-3 bg-light h-100">
+                                <div class="text-muted small text-uppercase fw-bold">Providers</div>
+                                <div class="h3 fw-bold text-notl-blue mb-0">@Model.DiscountAnalytics.TotalProviders</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3 bg-light h-100">
+                                <div class="text-muted small text-uppercase fw-bold">Members Linked to Offers</div>
+                                <div class="h3 fw-bold text-notl-blue mb-0">@Model.DiscountAnalytics.MembersLinkedToOffers</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3 bg-light h-100">
+                                <div class="text-muted small text-uppercase fw-bold">Active Offers</div>
+                                <div class="h3 fw-bold text-success mb-0">@Model.DiscountAnalytics.ActiveOffers</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3 bg-light h-100">
+                                <div class="text-muted small text-uppercase fw-bold">Inactive Offers</div>
+                                <div class="h3 fw-bold text-secondary mb-0">@Model.DiscountAnalytics.InactiveOffers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="chart_discountAnalytics" class="d-none"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100 analytics-card" data-card-key="categoryBreakdown">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <div>
+                    <span>Membership by Category</span>
+                    @if (Model.CategoryBreakdownFromDate.HasValue || Model.CategoryBreakdownToDate.HasValue)
+                    {
+                        <div class="small text-muted fw-normal">
+                            Filter:
+                            @(Model.CategoryBreakdownFromDate?.ToString("yyyy-MM-dd") ?? "Any")
+                            to
+                            @(Model.CategoryBreakdownToDate?.ToString("yyyy-MM-dd") ?? "Any")
+                        </div>
+                    }
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="ExportCategoryBreakdownCsv"
+                       asp-route-categoryBreakdownFromDate="@(Model.CategoryBreakdownFromDate?.ToString("yyyy-MM-dd"))"
+                       asp-route-categoryBreakdownToDate="@(Model.CategoryBreakdownToDate?.ToString("yyyy-MM-dd"))"
+                       class="btn btn-sm btn-outline-secondary"
+                       data-bs-toggle="tooltip"
+                       title="Export CSV">
+                        <i class="fa-solid fa-file-csv"></i>
+                    </a>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            data-bs-toggle="tooltip"
+                            title="Customize view"
+                            onclick="openViewModal('categoryBreakdown', 'Membership by Category')">
+                        <i class="fa-solid fa-chart-bar"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body" id="cardBody_categoryBreakdown">
+                <div class="default-view">
+                    @if (!Model.CategoryBreakdown.Any())
+                    {
+                        <div class="text-muted">No category data found.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Category</th>
+                                        <th class="text-end">Members</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.CategoryBreakdown)
+                                    {
+                                        <tr>
+                                            <td>@item.CategoryName</td>
+                                            <td class="text-end fw-bold">@item.MemberCount</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+                <canvas id="chart_categoryBreakdown" class="d-none"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100 analytics-card" data-card-key="cancellationReasons">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <div>
+                    <span>Cancellation Reason Breakdown</span>
+                    @if (Model.CancellationReasonsFromDate.HasValue || Model.CancellationReasonsToDate.HasValue)
+                    {
+                        <div class="small text-muted fw-normal">
+                            Filter:
+                            @(Model.CancellationReasonsFromDate?.ToString("yyyy-MM-dd") ?? "Any")
+                            to
+                            @(Model.CancellationReasonsToDate?.ToString("yyyy-MM-dd") ?? "Any")
+                        </div>
+                    }
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="ExportCancellationReasonsCsv"
+                       asp-route-cancellationReasonsFromDate="@(Model.CancellationReasonsFromDate?.ToString("yyyy-MM-dd"))"
+                       asp-route-cancellationReasonsToDate="@(Model.CancellationReasonsToDate?.ToString("yyyy-MM-dd"))"
+                       class="btn btn-sm btn-outline-secondary"
+                       data-bs-toggle="tooltip"
+                       title="Export CSV">
+                        <i class="fa-solid fa-file-csv"></i>
+                    </a>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            data-bs-toggle="tooltip"
+                            title="Customize view"
+                            onclick="openViewModal('cancellationReasons', 'Cancellation Reason Breakdown')">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body" id="cardBody_cancellationReasons">
+                <div class="default-view">
+                    @if (!Model.CancellationReasons.Any())
+                    {
+                        <div class="text-muted">No cancellation data found.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Reason</th>
+                                        <th class="text-end">Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.CancellationReasons)
+                                    {
+                                        <tr>
+                                            <td>@item.Reason</td>
+                                            <td class="text-end fw-bold">@item.Count</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+                <canvas id="chart_cancellationReasons" class="d-none"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 analytics-card" data-card-key="subCategoryBreakdown">
+    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+        <div>
+            <span>Membership by Subcategory</span>
+            @if (Model.SubCategoryBreakdownFromDate.HasValue || Model.SubCategoryBreakdownToDate.HasValue)
+            {
+                <div class="small text-muted fw-normal">
+                    Filter:
+                    @(Model.SubCategoryBreakdownFromDate?.ToString("yyyy-MM-dd") ?? "Any")
+                    to
+                    @(Model.SubCategoryBreakdownToDate?.ToString("yyyy-MM-dd") ?? "Any")
+                </div>
+            }
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="ExportSubCategoryBreakdownCsv"
+               asp-route-subCategoryBreakdownFromDate="@(Model.SubCategoryBreakdownFromDate?.ToString("yyyy-MM-dd"))"
+               asp-route-subCategoryBreakdownToDate="@(Model.SubCategoryBreakdownToDate?.ToString("yyyy-MM-dd"))"
+               class="btn btn-sm btn-outline-secondary"
+               data-bs-toggle="tooltip"
+               title="Export CSV">
+                <i class="fa-solid fa-file-csv"></i>
+            </a>
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    data-bs-toggle="tooltip"
+                    title="Customize view"
+                    onclick="openViewModal('subCategoryBreakdown', 'Membership by Subcategory')">
+                <i class="fa-solid fa-chart-column"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body" id="cardBody_subCategoryBreakdown">
+        <div class="default-view">
+            @if (!Model.SubCategoryBreakdown.Any())
+            {
+                <div class="text-muted">No subcategory data found.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Category</th>
+                                <th>Subcategory</th>
+                                <th class="text-end">Members</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.SubCategoryBreakdown)
+                            {
+                                <tr>
+                                    <td>@item.CategoryName</td>
+                                    <td>@item.SubCategoryName</td>
+                                    <td class="text-end fw-bold">@item.MemberCount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        <canvas id="chart_subCategoryBreakdown" class="d-none"></canvas>
+    </div>
+</div>
+
+<div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0">
+            <div class="modal-header text-white" style="background-color: var(--notl-blue);">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-chart-simple me-2"></i>Customize Card View
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="fw-bold mb-3" id="viewModalTitle"></div>
+
+                <label for="selectedChartType" class="form-label fw-bold">Choose display type</label>
+                <select id="selectedChartType" class="form-select mb-3">
+                    <option value="table">Default Table/Card View</option>
+                    <option value="bar">Bar Chart</option>
+                    <option value="line">Line Chart</option>
+                    <option value="pie">Pie Chart</option>
+                    <option value="doughnut">Doughnut Chart</option>
+                </select>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="modalFromDate" class="form-label fw-bold">From Date</label>
+                        <input type="date" id="modalFromDate" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="modalToDate" class="form-label fw-bold">To Date</label>
+                        <input type="date" id="modalToDate" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="small text-muted mt-3">
+                    Leave the date fields blank if you want to remove the filter for this card.
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-notl-blue" onclick="applySelectedView()">Confirm View</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const analyticsData = {
+            revenueType: {
+                labels: @Html.Raw(JsonSerializer.Serialize(revenueTypeLabels)),
+                values: @Html.Raw(JsonSerializer.Serialize(revenueTypeValues))
+            },
+            discountAnalytics: {
+                labels: @Html.Raw(JsonSerializer.Serialize(discountLabels)),
+                values: @Html.Raw(JsonSerializer.Serialize(discountValues))
+            },
+            categoryBreakdown: {
+                labels: @Html.Raw(JsonSerializer.Serialize(categoryLabels)),
+                values: @Html.Raw(JsonSerializer.Serialize(categoryValues))
+            },
+            cancellationReasons: {
+                labels: @Html.Raw(JsonSerializer.Serialize(cancelLabels)),
+                values: @Html.Raw(JsonSerializer.Serialize(cancelValues))
+            },
+            subCategoryBreakdown: {
+                labels: @Html.Raw(JsonSerializer.Serialize(subCategoryLabels)),
+                values: @Html.Raw(JsonSerializer.Serialize(subCategoryValues))
+            }
+        };
+
+        const cardDateFilters = {
+            revenueType: {
+                from: "@(Model.RevenueTypeFromDate?.ToString("yyyy-MM-dd") ?? "")",
+                to: "@(Model.RevenueTypeToDate?.ToString("yyyy-MM-dd") ?? "")"
+            },
+            discountAnalytics: {
+                from: "@(Model.DiscountAnalyticsFromDate?.ToString("yyyy-MM-dd") ?? "")",
+                to: "@(Model.DiscountAnalyticsToDate?.ToString("yyyy-MM-dd") ?? "")"
+            },
+            categoryBreakdown: {
+                from: "@(Model.CategoryBreakdownFromDate?.ToString("yyyy-MM-dd") ?? "")",
+                to: "@(Model.CategoryBreakdownToDate?.ToString("yyyy-MM-dd") ?? "")"
+            },
+            cancellationReasons: {
+                from: "@(Model.CancellationReasonsFromDate?.ToString("yyyy-MM-dd") ?? "")",
+                to: "@(Model.CancellationReasonsToDate?.ToString("yyyy-MM-dd") ?? "")"
+            },
+            subCategoryBreakdown: {
+                from: "@(Model.SubCategoryBreakdownFromDate?.ToString("yyyy-MM-dd") ?? "")",
+                to: "@(Model.SubCategoryBreakdownToDate?.ToString("yyyy-MM-dd") ?? "")"
+            }
+        };
+
+        const cardQueryMap = {
+            revenueType: { from: "revenueTypeFromDate", to: "revenueTypeToDate" },
+            discountAnalytics: { from: "discountAnalyticsFromDate", to: "discountAnalyticsToDate" },
+            categoryBreakdown: { from: "categoryBreakdownFromDate", to: "categoryBreakdownToDate" },
+            cancellationReasons: { from: "cancellationReasonsFromDate", to: "cancellationReasonsToDate" },
+            subCategoryBreakdown: { from: "subCategoryBreakdownFromDate", to: "subCategoryBreakdownToDate" }
+        };
+
+        let currentCardKey = "";
+        const analyticsCharts = {};
+
+        function openViewModal(cardKey, title) {
+            currentCardKey = cardKey;
+            document.getElementById("viewModalTitle").innerText = title;
+
+            const savedView = localStorage.getItem("analytics_view_" + cardKey) || "table";
+            document.getElementById("selectedChartType").value = savedView;
+
+            document.getElementById("modalFromDate").value = cardDateFilters[cardKey].from || "";
+            document.getElementById("modalToDate").value = cardDateFilters[cardKey].to || "";
+
+            new bootstrap.Modal(document.getElementById("viewModal")).show();
+        }
+
+        function applySelectedView() {
+            const selectedView = document.getElementById("selectedChartType").value;
+            const fromDate = document.getElementById("modalFromDate").value;
+            const toDate = document.getElementById("modalToDate").value;
+
+            localStorage.setItem("analytics_view_" + currentCardKey, selectedView);
+            sessionStorage.setItem("analytics_scroll_target", currentCardKey);
+
+            const url = new URL(window.location.href);
+            const map = cardQueryMap[currentCardKey];
+
+            if (fromDate) {
+                url.searchParams.set(map.from, fromDate);
+            } else {
+                url.searchParams.delete(map.from);
+            }
+
+            if (toDate) {
+                url.searchParams.set(map.to, toDate);
+            } else {
+                url.searchParams.delete(map.to);
+            }
+
+            window.location.href = url.toString();
+        }
+
+        function renderCardView(cardKey, viewType) {
+            const cardBody = document.getElementById("cardBody_" + cardKey);
+            if (!cardBody) return;
+
+            const defaultView = cardBody.querySelector(".default-view");
+            const canvas = document.getElementById("chart_" + cardKey);
+            if (!defaultView || !canvas) return;
+
+            if (analyticsCharts[cardKey]) {
+                analyticsCharts[cardKey].destroy();
+                delete analyticsCharts[cardKey];
+            }
+
+            if (viewType === "table") {
+                defaultView.classList.remove("d-none");
+                canvas.classList.add("d-none");
+                return;
+            }
+
+            defaultView.classList.add("d-none");
+            canvas.classList.remove("d-none");
+
+            analyticsCharts[cardKey] = new Chart(canvas, {
+                type: viewType,
+                data: {
+                    labels: analyticsData[cardKey].labels,
+                    datasets: [{
+                        label: cardKey,
+                        data: analyticsData[cardKey].values,
+                        borderWidth: 1,
+                        fill: viewType === "line"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            canvas.style.minHeight = "320px";
+        }
+
+        function scrollBackToEditedCard() {
+            const targetKey = sessionStorage.getItem("analytics_scroll_target");
+            if (!targetKey) return;
+
+            const targetCard = document.querySelector(`.analytics-card[data-card-key="${targetKey}"]`);
+            if (targetCard) {
+                setTimeout(() => {
+                    targetCard.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                }, 150);
+            }
+
+            sessionStorage.removeItem("analytics_scroll_target");
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            [...document.querySelectorAll('[data-bs-toggle="tooltip"]')]
+                .forEach(el => new bootstrap.Tooltip(el));
+
+            Object.keys(analyticsData).forEach(key => {
+                const savedView = localStorage.getItem("analytics_view_" + key) || "table";
+                renderCardView(key, savedView);
+            });
+
+            scrollBackToEditedCard();
+        });
+    </script>
+}

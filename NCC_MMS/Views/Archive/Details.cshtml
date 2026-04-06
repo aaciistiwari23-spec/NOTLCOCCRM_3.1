@@ -1,0 +1,212 @@
+﻿@model NCC_MMS.Models.Member
+
+@{
+    ViewData["Title"] = "Archived Member Details";
+    var primary = Model.Contacts?.OrderBy(c => c.ID).FirstOrDefault();
+    var returnURL = ViewData["returnURL"]?.ToString() ?? Url.Action("Index", "Archive");
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="page-title mb-1">@Model.BusinessName</h1>
+        <div class="text-muted">
+            <i class="fa-solid fa-box-archive me-1"></i> Archived Member
+            <span class="mx-2">•</span>
+            <i class="fa-solid fa-location-dot me-1"></i> @Model.City, @Model.Province
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="Restore"
+           asp-route-id="@Model.ID"
+           asp-route-returnURL="@returnURL"
+           class="btn btn-outline-notl">
+            <i class="fa-solid fa-rotate-left me-1"></i> Restore
+        </a>
+
+        <a asp-action="Delete"
+           asp-route-id="@Model.ID"
+           asp-route-returnURL="@returnURL"
+           class="btn btn-outline-danger-notl">
+            <i class="fa-solid fa-trash me-1"></i> Delete
+        </a>
+
+        <a href="@returnURL" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back To List
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-bold">
+                <i class="fa-solid fa-building me-2 text-notl-blue"></i>Business Information
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Address</dt>
+                    <dd class="col-sm-8">
+                        @Model.StreetAddress<br />
+                        @Model.City, @Model.Province @Model.PostalCode
+                    </dd>
+
+                    <dt class="col-sm-4">Membership Type</dt>
+                    <dd class="col-sm-8">@(Model.MembershipType?.Name ?? "-")</dd>
+
+                    <dt class="col-sm-4">Employees</dt>
+                    <dd class="col-sm-8">@Model.EmployeeCount</dd>
+
+                    <dt class="col-sm-4">Annual Fee</dt>
+                    <dd class="col-sm-8">@Model.AnnualFee.ToString("C")</dd>
+
+                    <dt class="col-sm-4">Renewal Date</dt>
+                    <dd class="col-sm-8">@Model.RenewalDate.ToString("yyyy-MM-dd")</dd>
+
+                    <dt class="col-sm-4">Discount Program</dt>
+                    <dd class="col-sm-8">@(Model.IsDiscountParticipant ? "Yes" : "No")</dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="status-chip status-archived">Archived</span>
+                    </dd>
+
+                    @if (Model.CancellationReasonID.HasValue || Model.CancellationReason != null)
+                    {
+                        <dt class="col-sm-4">Cancellation Reason</dt>
+                        <dd class="col-sm-8">
+                            @(string.IsNullOrWhiteSpace(Model.CancellationReason?.Reason) ? "Not Specified" : Model.CancellationReason?.Reason)
+                        </dd>
+                    }
+
+                    <dt class="col-sm-4">Date Joined</dt>
+                    <dd class="col-sm-8">@Model.DateJoined.ToString("yyyy-MM-dd")</dd>
+
+                    <dt class="col-sm-4">Last Updated</dt>
+                    <dd class="col-sm-8">
+                        @(Model.LastUpdated.HasValue? Model.LastUpdated.Value.ToString("yyyy-MM-dd") : "-")
+                    </dd>
+
+                    <dt class="col-sm-4">Created By</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.CreatedBy) ? "-" : Model.CreatedBy)</dd>
+
+                    <dt class="col-sm-4">Created On</dt>
+                    <dd class="col-sm-8">
+                        @(Model.CreatedOn.HasValue? Model.CreatedOn.Value.ToString("yyyy-MM-dd HH:mm") : "-")
+                    </dd>
+
+                    <dt class="col-sm-4">Updated By</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.UpdatedBy) ? "-" : Model.UpdatedBy)</dd>
+
+                    <dt class="col-sm-4">Updated On</dt>
+                    <dd class="col-sm-8">
+                        @(Model.UpdatedOn.HasValue? Model.UpdatedOn.Value.ToString("yyyy-MM-dd HH:mm") : "-")
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-bold">
+                <i class="fa-solid fa-id-card me-2 text-notl-blue"></i>Primary Contact
+            </div>
+            <div class="card-body">
+                @if (primary == null)
+                {
+                    <div class="text-muted">No contact on file.</div>
+                }
+                else
+                {
+                    <div class="fw-semibold mb-2">@primary.Summary</div>
+
+                    <div class="mb-2">
+                        <div class="text-muted small">Email</div>
+                        <div>
+                            <a href="mailto:@primary.Email" class="text-decoration-none">@primary.Email</a>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="text-muted small">Phone</div>
+                        <div>
+                            <a href="tel:@primary.Phone" class="text-decoration-none">@primary.PhoneFormatted</a>
+                            @if (!string.IsNullOrWhiteSpace(primary.Extension))
+                            {
+                                <span class="text-muted ms-2">ext. @primary.Extension</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-muted small">Job Title</div>
+                        <div>@(string.IsNullOrWhiteSpace(primary.JobTitle) ? "-" : primary.JobTitle)</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">
+                <i class="fa-solid fa-tags me-2 text-notl-blue"></i>Category
+            </div>
+            <div class="card-body">
+                @if (Model.MemberClassifications == null || !Model.MemberClassifications.Any())
+                {
+                    <div class="text-muted">No categories assigned.</div>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var mc in Model.MemberClassifications
+                                            .Where(x => x.MembershipSubCategory != null)
+                                            .OrderBy(x => x.MembershipSubCategory!.MembershipCategory!.Name)
+                                            .ThenBy(x => x.MembershipSubCategory!.Name))
+                        {
+                            <span class="badge bg-light text-notl-night border p-2">
+                                @mc.MembershipSubCategory!.MembershipCategory!.Name
+                                <span class="text-muted">:</span>
+                                <strong>@mc.MembershipSubCategory!.Name</strong>
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold d-flex align-items-center justify-content-between">
+                <span>
+                    <i class="fa-solid fa-note-sticky me-2 text-notl-blue"></i>Member Notes
+                </span>
+                <span class="text-muted small">Latest first</span>
+            </div>
+            <div class="card-body">
+                @if (Model.Notes == null || !Model.Notes.Any())
+                {
+                    <div class="text-muted">No notes recorded.</div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var note in Model.Notes.OrderByDescending(n => n.CreatedDate))
+                        {
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between">
+                                    <div class="fw-semibold">Note</div>
+                                    <div class="text-muted small">@note.CreatedDate.ToString("yyyy-MM-dd")</div>
+                                </div>
+                                <div class="mt-1">@note.Content</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

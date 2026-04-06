@@ -1,0 +1,73 @@
+﻿@model NCC_MMS.ViewModels.MemberPortalHomeVM
+@{
+    Layout = "_MemberPortalLayout";
+    ViewData["Title"] = "Member Home";
+}
+
+<div class="member-portal-hero">
+    <div class="member-portal-welcome">Welcome back</div>
+    <div class="member-portal-business-name">@Model.BusinessName</div>
+
+    <div class="member-portal-meta">
+        <span class="badge @(Model.StatusName == "Active" ? "bg-success" : "bg-secondary") px-3 py-2">
+            @Model.StatusName
+        </span>
+        <div class="member-portal-renewal">
+            <strong>Renews:</strong> @Model.RenewalDate.ToString("yyyy-MM-dd")
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6">
+        <div class="member-portal-card card member-portal-stat-card">
+            <div class="card-body text-center">
+                <div class="member-portal-stat-label">Active Offers</div>
+                <div class="member-portal-stat-value">@Model.ActiveDiscountCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6">
+        <div class="member-portal-card card member-portal-stat-card">
+            <div class="card-body text-center">
+                <div class="member-portal-stat-label">Businesses</div>
+                <div class="member-portal-stat-value">@Model.ParticipatingBusinessCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-6">
+        <a asp-action="MyCard" class="member-portal-action-tile">
+            <div class="member-portal-action-icon"><i class="fa-solid fa-id-card"></i></div>
+            <div class="fw-bold fs-5 mb-2">Show My Card</div>
+            <div class="small text-muted">Use at checkout to confirm membership.</div>
+        </a>
+    </div>
+
+    <div class="col-6">
+        <a asp-action="Discounts" class="member-portal-action-tile">
+            <div class="member-portal-action-icon"><i class="fa-solid fa-tags"></i></div>
+            <div class="fw-bold fs-5 mb-2">Browse Discounts</div>
+            <div class="small text-muted">Explore current member offers.</div>
+        </a>
+    </div>
+
+    <div class="col-6">
+        <a asp-action="Businesses" class="member-portal-action-tile">
+            <div class="member-portal-action-icon"><i class="fa-solid fa-store"></i></div>
+            <div class="fw-bold fs-5 mb-2">Find Businesses</div>
+            <div class="small text-muted">See participating businesses.</div>
+        </a>
+    </div>
+
+    <div class="col-6">
+        <a asp-action="Status" class="member-portal-action-tile">
+            <div class="member-portal-action-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="fw-bold fs-5 mb-2">Membership Status</div>
+            <div class="small text-muted">Check your current eligibility.</div>
+        </a>
+    </div>
+</div>

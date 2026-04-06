@@ -1,0 +1,25 @@
+﻿@model NCC_MMS.ViewModels.MemberPortalStatusVM
+@{
+    Layout = "_MemberPortalLayout";
+    ViewData["Title"] = "Membership Status";
+}
+
+<div class="member-portal-card card">
+    <div class="card-body">
+        <div class="small text-muted">Membership Status</div>
+        <h2 class="h4 fw-bold mb-3">@Model.BusinessName</h2>
+
+        <div class="mb-2">
+            <strong>Status:</strong>
+            <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">@Model.StatusName</span>
+        </div>
+
+        <div class="mb-3">
+            <strong>Renewal Date:</strong> @Model.RenewalDate.ToString("yyyy-MM-dd")
+        </div>
+
+        <div class="alert @(Model.IsActive ? "alert-success" : "alert-warning") mb-0">
+            @Model.StatusMessage
+        </div>
+    </div>
+</div>

@@ -1,0 +1,131 @@
+﻿@model NCC_MMS.ViewModels.HelpPageVM
+
+@{
+    ViewData["Title"] = "CSV Guide";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="page-title m-0">CSV Import / Export Guide</h1>
+        <div class="text-muted mt-2">
+            Reference for the approved CSV structure, accepted values, and file handling rules.
+        </div>
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to Help
+    </a>
+</div>
+
+<div class="accordion" id="csvGuideAccordion">
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="csvHeading1">
+            <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#csvCollapse1" aria-expanded="true" aria-controls="csvCollapse1">
+                Current CSV Column Order
+            </button>
+        </h2>
+        <div id="csvCollapse1" class="accordion-collapse collapse show" aria-labelledby="csvHeading1" data-bs-parent="#csvGuideAccordion">
+            <div class="accordion-body">
+                <div class="bg-light border rounded p-3">
+                    <code>@string.Join(", ", Model.CsvColumns)</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="csvHeading2">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#csvCollapse2" aria-expanded="false" aria-controls="csvCollapse2">
+                Accepted Membership Status Values
+            </button>
+        </h2>
+        <div id="csvCollapse2" class="accordion-collapse collapse" aria-labelledby="csvHeading2" data-bs-parent="#csvGuideAccordion">
+            <div class="accordion-body">
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var status in Model.MembershipStatuses)
+                    {
+                        <span class="badge bg-light text-dark border px-3 py-2">@status</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="csvHeading3">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#csvCollapse3" aria-expanded="false" aria-controls="csvCollapse3">
+                Accepted Membership Type Values
+            </button>
+        </h2>
+        <div id="csvCollapse3" class="accordion-collapse collapse" aria-labelledby="csvHeading3" data-bs-parent="#csvGuideAccordion">
+            <div class="accordion-body">
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var type in Model.MembershipTypes)
+                    {
+                        <span class="badge bg-light text-dark border px-3 py-2">@type</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="csvHeading4">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#csvCollapse4" aria-expanded="false" aria-controls="csvCollapse4">
+                Import Rules
+            </button>
+        </h2>
+        <div id="csvCollapse4" class="accordion-collapse collapse" aria-labelledby="csvHeading4" data-bs-parent="#csvGuideAccordion">
+            <div class="accordion-body">
+                <ul class="mb-0">
+                    <li><strong>BusinessName</strong> is used to identify whether a record already exists.</li>
+                    <li>Each row should represent one member record and one category / subcategory combination.</li>
+                    <li>For a member assigned to multiple subcategories, use multiple rows only when required by the import structure.</li>
+                    <li>Category and Subcategory values must match existing records in the system.</li>
+                    <li>Dates should use <strong>yyyy-MM-dd</strong> format where possible.</li>
+                    <li>Phone values should follow the required 10-digit format.</li>
+                    <li>Invalid, incomplete, or unmatched rows may be skipped and reported in the result message.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0 mb-3">
+        <h2 class="accordion-header" id="csvHeading5">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#csvCollapse5" aria-expanded="false" aria-controls="csvCollapse5">
+                Export Notes
+            </button>
+        </h2>
+        <div id="csvCollapse5" class="accordion-collapse collapse" aria-labelledby="csvHeading5" data-bs-parent="#csvGuideAccordion">
+            <div class="accordion-body">
+                <ul class="mb-0">
+                    <li>Member exports can be generated from the current filtered result set.</li>
+                    <li>Renewal reporting is available for 30, 60, and 90 day outreach periods.</li>
+                    <li>Cancelled member reporting is available separately.</li>
+                    <li>Exported files should be reviewed before reuse in import operations.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item shadow-sm border-0">
+        <h2 class="accordion-header" id="csvHeading6">
+            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#csvCollapse6" aria-expanded="false" aria-controls="csvCollapse6">
+                Recommended Preparation Before Import
+            </button>
+        </h2>
+        <div id="csvCollapse6" class="accordion-collapse collapse" aria-labelledby="csvHeading6" data-bs-parent="#csvGuideAccordion">
+            <div class="accordion-body">
+                <ul class="mb-0">
+                    <li>Verify the column order before uploading the file.</li>
+                    <li>Confirm that business names are correct and not duplicated unintentionally.</li>
+                    <li>Check that Category and Subcategory names already exist in the system.</li>
+                    <li>Review dates, membership types, and status values for spelling and formatting consistency.</li>
+                    <li>Keep a backup copy of the original source file before performing a large import.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>

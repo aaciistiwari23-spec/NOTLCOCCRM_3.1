@@ -1,0 +1,60 @@
+﻿@model NCC_MMS.ViewModels.MemberLoginVM
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Member Login";
+}
+
+<div class="text-center mb-4">
+    <div class="auth-icon-wrap mb-3 mx-auto">
+        <i class="fa-solid fa-id-card-clip"></i>
+    </div>
+    <h2 class="fw-bold text-notl-blue mb-1">Member Login</h2>
+    <div class="text-muted">Sign in to the Member App</div>
+</div>
+
+<form asp-action="MemberLogin" method="post" novalidate>
+    @Html.AntiForgeryToken()
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3"></div>
+    }
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label fw-bold"></label>
+        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label fw-bold"></label>
+        <input asp-for="Password" class="form-control form-control-lg" placeholder="Enter your password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="form-check">
+            <input asp-for="RememberMe" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label"></label>
+        </div>
+
+        <a asp-action="ForgotPassword" asp-route-userType="member" class="small text-decoration-none">
+            Forgot password?
+        </a>
+    </div>
+
+    <div class="d-grid mb-3">
+        <button type="submit" class="btn btn-notl-blue btn-lg">
+            <i class="fa-solid fa-right-to-bracket me-2"></i>LOGIN
+        </button>
+    </div>
+
+    <div class="text-center small">
+        Need an account?
+        <a asp-action="MemberRegister">Register here</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

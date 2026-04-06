@@ -1,0 +1,29 @@
+﻿@model NCC_MMS.ViewModels.MemberPortalHelpVM
+@{
+    Layout = "_MemberPortalLayout";
+    ViewData["Title"] = "Help";
+}
+
+<div class="mb-3">
+    <h2 class="h4 fw-bold mb-1">Help</h2>
+    <div class="small text-muted">Quick guidance for using the member portal.</div>
+</div>
+
+<div class="d-grid gap-3">
+    @foreach (var item in Model.HelpItems)
+    {
+        <div class="member-portal-card card">
+            <div class="card-body">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="member-portal-action-icon mb-0">
+                        <i class="@item.IconClass"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold mb-1">@item.Title</div>
+                        <div class="text-muted">@item.Description</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

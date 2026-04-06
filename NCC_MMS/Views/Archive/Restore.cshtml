@@ -1,0 +1,26 @@
+﻿@* Views/Archive/Restore.cshtml *@
+@model NCC_MMS.Models.Member
+
+@{
+    ViewData["Title"] = "Restore Archived Member";
+}
+
+<h1 class="page-title mb-4">Restore Member</h1>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <p>
+            Restore <strong>@Model.BusinessName</strong> back to <strong>Active</strong>?
+        </p>
+
+        <form asp-action="Restore" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.ID" />
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Restore</button>
+                <a asp-action="Details" asp-route-id="@Model.ID" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

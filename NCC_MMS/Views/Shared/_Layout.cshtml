@@ -1,0 +1,499 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NOTL Chamber</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        .layout-logo-wrap {
+            height: 96px;
+            display: flex;
+            align-items: center;
+            background-color: transparent !important;
+        }
+
+        .layout-logo-img {
+            height: 100%;
+            width: auto;
+            background: none !important;
+            border: revert-layer !important;
+            object-fit: contain;
+        }
+
+        .navbar-custom .navbar-nav .nav-link {
+            white-space: nowrap;
+        }
+
+        .navbar-action-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .topbar-icon-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(0, 61, 92, 0.14);
+            background: #ffffff;
+            color: var(--notl-blue);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+        }
+
+            .topbar-icon-btn:hover,
+            .topbar-icon-btn:focus {
+                background: linear-gradient(135deg, #ffffff 0%, #eef6fb 100%);
+                color: var(--notl-blue);
+                border-color: rgba(0, 61, 92, 0.22);
+                transform: translateY(-1px);
+                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+            }
+
+        .topbar-user-btn {
+            min-width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 0.9rem;
+            border: 1px solid rgba(0, 61, 92, 0.14);
+            background: linear-gradient(135deg, #ffffff 0%, #f5fafc 100%);
+            color: var(--notl-blue);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+            gap: 0.5rem;
+        }
+
+            .topbar-user-btn:hover,
+            .topbar-user-btn:focus {
+                color: var(--notl-blue);
+                border-color: rgba(0, 61, 92, 0.22);
+                transform: translateY(-1px);
+                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+            }
+
+        .topbar-user-initials {
+            width: 30px;
+            height: 30px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--notl-blue) 0%, #2f7ea6 100%);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .topbar-user-caret {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .account-dropdown-menu {
+            min-width: 270px;
+        }
+
+            .account-dropdown-menu .dropdown-item i {
+                width: 20px;
+            }
+
+        .logout-inline-form {
+            margin: 0;
+        }
+
+        .logout-inline-btn {
+            border: 0;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            padding: 0.5rem 1rem;
+            color: #212529;
+        }
+
+            .logout-inline-btn:hover {
+                background-color: #f8f9fa;
+            }
+
+        .account-user-label {
+            font-size: 0.78rem;
+            color: #6c757d;
+        }
+
+        .account-user-email {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--notl-blue);
+            word-break: break-word;
+        }
+
+        @@media (max-width: 991.98px) {
+            .layout-logo-wrap {
+                height: 72px;
+            }
+
+            .navbar-custom .navbar-collapse {
+                padding: 0.75rem 1rem 1rem 1rem !important;
+            }
+
+            .navbar-custom .navbar-nav {
+                align-items: stretch !important;
+                width: 100%;
+            }
+
+            .navbar-custom .nav-item {
+                width: 100%;
+            }
+
+            .navbar-custom .navbar-nav .nav-link {
+                padding: 0.8rem 0.75rem !important;
+                white-space: normal;
+                border-bottom: 1px solid rgba(255,255,255,0.08);
+            }
+
+            .navbar-custom .d-flex.ms-auto {
+                width: 100%;
+                margin-top: 0.75rem;
+            }
+
+            .navbar-action-wrap {
+                width: 100%;
+                justify-content: flex-end;
+                gap: 0.6rem;
+            }
+
+            .account-dropdown-menu {
+                width: 100%;
+                min-width: 100%;
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            .layout-logo-wrap {
+                height: 60px;
+            }
+
+            .container.flex-grow-1 {
+                padding-left: 0.85rem;
+                padding-right: 0.85rem;
+            }
+
+            .toast-container {
+                width: 100%;
+                max-width: 100%;
+                padding: 0.75rem !important;
+            }
+
+            #notlToast,
+            #loadingToast {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100" style="background-color: #f4f7f9;">
+    @{
+        string currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+        string currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+
+        bool isAdmin = User.IsInRole("Admin");
+        bool isStaff = User.IsInRole("Staff");
+        bool isSales = User.IsInRole("Sales");
+        bool isFinance = User.IsInRole("Finance");
+        bool isManager = User.IsInRole("Manager");
+
+        bool isStaffSecurity = isAdmin || isStaff || isSales || isFinance || isManager;
+
+        string currentUserEmail = User?.Identity?.IsAuthenticated == true
+        ? (User.Identity?.Name ?? "Signed In User")
+        : "";
+
+        string currentUserInitials = "U";
+        if (User?.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(currentUserEmail))
+        {
+            currentUserInitials = currentUserEmail.Substring(0, 1).ToUpper();
+        }
+
+        bool canSeeDashboard = isStaffSecurity;
+        bool canSeeMembers = isStaffSecurity;
+        bool canSeeCategory = isAdmin || isSales || isManager;
+        bool canSeeDiscount = isAdmin || isSales || isManager;
+        bool canSeeArchive = isAdmin || isFinance;
+        bool canSeeReports = isAdmin || isSales || isFinance || isManager;
+        bool canSeeAnalytics = isAdmin || isFinance || isManager;
+        bool canSeeHelp = isStaffSecurity;
+    }
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-custom p-0 mb-3 shadow">
+            <div class="container-fluid p-0">
+
+                <a class="navbar-brand d-flex align-items-center p-0 m-0"
+                   asp-controller="Home" asp-action="Index">
+                    <div class="layout-logo-wrap p-0">
+                        <img src="~/images/notl_logo_jpg__1.jpg"
+                             alt="NOTL Chamber logo"
+                             class="layout-logo-img" />
+                    </div>
+                </a>
+
+                <button class="navbar-toggler me-2"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#navbarNav"
+                        aria-controls="navbarNav"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse px-4" id="navbarNav">
+                    <ul class="navbar-nav me-auto align-items-center">
+
+                        @if (canSeeDashboard)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-4 @(currentController == "Home" ? "text-info fw-bold border-bottom border-info" : "")"
+                                   asp-controller="Home" asp-action="Index">
+                                    <i class="fas fa-th-large me-1"></i> Dashboard
+                                </a>
+                            </li>
+                        }
+
+                        @if (canSeeMembers)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-4 @(currentController == "Member" ? "text-info fw-bold border-bottom border-info" : "")"
+                                   asp-controller="Member" asp-action="Index">
+                                    <i class="fas fa-users-cog me-1"></i> Member
+                                </a>
+                            </li>
+                        }
+
+                        @if (canSeeCategory)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-4 @(currentController == "Classifications" ? "text-info fw-bold border-bottom border-info" : "")"
+                                   asp-controller="Classifications" asp-action="Index">
+                                    <i class="fas fa-tags me-1"></i> Category
+                                </a>
+                            </li>
+                        }
+
+                        @if (canSeeDiscount)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-4 @(currentController == "Discount" ? "text-info fw-bold border-bottom border-info" : "")"
+                                   asp-controller="Discount" asp-action="Index">
+                                    <i class="fas fa-percent me-1"></i> Discount
+                                </a>
+                            </li>
+                        }
+
+                        @if (canSeeArchive)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-4 @(currentController == "Archive" ? "text-info fw-bold border-bottom border-info" : "")"
+                                   asp-controller="Archive" asp-action="Index">
+                                    <i class="fa-solid fa-box-archive me-1"></i> Archive
+                                </a>
+                            </li>
+                        }
+
+                        @if (canSeeReports)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-4 @(currentController == "Reports" ? "text-info fw-bold border-bottom border-info" : "")"
+                                   asp-controller="Reports" asp-action="Index">
+                                    <i class="fa-solid fa-file-lines me-1"></i> Reports
+                                </a>
+                            </li>
+                        }
+
+                        @if (canSeeAnalytics)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link px-3 py-4 @(currentController == "Analytics" ? "text-info fw-bold border-bottom border-info" : "")"
+                                   asp-controller="Analytics" asp-action="Index">
+                                    <i class="fa-solid fa-chart-column me-1"></i> Analytics
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex ms-auto">
+                        <div class="navbar-action-wrap">
+                            @if (canSeeHelp)
+                            {
+                                <a class="topbar-icon-btn text-decoration-none"
+                                   asp-controller="Help" asp-action="Index"
+                                   data-bs-toggle="tooltip"
+                                   title="Help and user guide"
+                                   aria-label="Help">
+                                    <i class="fa-regular fa-circle-question"></i>
+                                </a>
+                            }
+
+                            @if (isStaffSecurity)
+                            {
+                                <div class="dropdown">
+                                    <button class="topbar-user-btn dropdown-toggle"
+                                            type="button"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false"
+                                            title="Account"
+                                            aria-label="Account">
+                                        <span class="topbar-user-initials">@currentUserInitials</span>
+                                        <i class="fa-solid fa-chevron-down topbar-user-caret"></i>
+                                    </button>
+
+                                    <ul class="dropdown-menu dropdown-menu-end account-dropdown-menu">
+                                        <li class="px-3 py-2">
+                                            <div class="account-user-label">Signed in as</div>
+                                            <div class="account-user-email">@currentUserEmail</div>
+                                        </li>
+
+                                        <li><hr class="dropdown-divider"></li>
+
+                                        @if (isAdmin)
+                                        {
+                                            <li>
+                                                <a class="dropdown-item @(currentController == "RoleManagement" ? "active" : "")"
+                                                   asp-controller="RoleManagement" asp-action="Index">
+                                                    <i class="fa-solid fa-user-shield me-2"></i>
+                                                    Role Management
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a class="dropdown-item @(currentController == "MemberUserMap" ? "active" : "")"
+                                                   asp-controller="MemberUserMap" asp-action="Index">
+                                                    <i class="fa-solid fa-link me-2"></i>
+                                                    Member User Map
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a class="dropdown-item @(currentController == "Account" && currentAction == "StaffCreate" ? "active" : "")"
+                                                   asp-controller="Account" asp-action="StaffCreate">
+                                                    <i class="fa-solid fa-user-plus me-2"></i>
+                                                    Create Staff Account
+                                                </a>
+                                            </li>
+                                        }
+
+                                        <li>
+                                            <a class="dropdown-item @(currentController == "Account" && currentAction == "StaffProfile" ? "active" : "")"
+                                               asp-controller="Account" asp-action="StaffProfile">
+                                                <i class="fa-solid fa-id-badge me-2"></i>
+                                                Edit My Profile
+                                            </a>
+                                        </li>
+
+                                        <li><hr class="dropdown-divider"></li>
+
+                                        <li>
+                                            <form asp-controller="Account" asp-action="StaffLogout" method="post" class="logout-inline-form">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="logout-inline-btn">
+                                                    <i class="fa-solid fa-right-from-bracket me-2"></i>
+                                                    Logout
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center pe-3"></div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <input type="hidden" id="successTrigger" value="@TempData["Success"]" />
+    <input type="hidden" id="errorTrigger" value="@TempData["Error"]" />
+
+    <div class="toast-container position-fixed top-0 end-0 p-3 notl-toast-stack" style="z-index: 1080;">
+        <div id="notlToast" class="toast notl-toast mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+            <div id="toastHeader" class="toast-header text-white">
+                <i id="toastIcon" class="fa-solid me-2"></i>
+                <strong class="me-auto" id="toastTitle">Notification</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+
+        <div id="loadingToast" class="toast notl-toast" role="alert" aria-live="polite" aria-atomic="true" data-bs-autohide="false">
+            <div class="toast-header text-white" style="background-color: var(--notl-blue); border-bottom: 4px solid var(--notl-sky);">
+                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                <strong class="me-auto">System Processing</strong>
+            </div>
+            <div class="toast-body">
+                <i class="fa-solid fa-file-csv me-2 text-notl-blue"></i>
+                Importing member records... Please do not refresh.
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow border-0">
+                <div id="feedbackHeader" class="modal-header text-white">
+                    <h5 class="modal-title">
+                        <i id="feedbackIcon" class="fa-solid me-2"></i>
+                        <span id="feedbackTitle">Notification</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-5 text-center">
+                    <div id="feedbackMessage" class="fw-bold mb-2"></div>
+                    <p id="feedbackSubtext" class="text-muted mb-0"></p>
+                </div>
+                <div class="modal-footer bg-light border-0 justify-content-center">
+                    <button type="button" class="btn btn-notl-blue px-5" data-bs-dismiss="modal">Acknowledged</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer-custom text-center py-4 mt-auto border-top">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 - NOTL Chamber of Commerce MMS</p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const list = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            list.map(el => new bootstrap.Tooltip(el));
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

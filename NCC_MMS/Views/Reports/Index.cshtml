@@ -1,0 +1,606 @@
+﻿@model NCC_MMS.ViewModels.ReportBuilderVM
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Reports";
+
+    var yoyLabels = Model.Rows
+        .Where(r => !string.IsNullOrWhiteSpace(r.PeriodLabel))
+        .Select(r => r.PeriodLabel)
+        .ToList();
+
+    var yoyYear1Values = Model.Rows.Select(r => r.Year1Value).ToList();
+    var yoyYear2Values = Model.Rows.Select(r => r.Year2Value).ToList();
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="page-title m-0">Reports</h1>
+</div>
+
+<form asp-action="Index" method="post" id="reportBuilderForm">
+    @Html.AntiForgeryToken()
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white fw-bold">
+            Build a Custom Report
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="ReportType" class="form-label fw-bold">Report Type</label>
+                    <select asp-for="ReportType" asp-items="Model.ReportTypeList" class="form-select" id="ReportType"></select>
+                </div>
+
+                <div class="col-md-4 filter-search">
+                    <label asp-for="SearchString" class="form-label fw-bold">Search</label>
+                    <input asp-for="SearchString" class="form-control" placeholder="Business name, discount title..." />
+                </div>
+
+                <div class="col-md-4 filter-member">
+                    <label asp-for="MemberID" class="form-label fw-bold">Business</label>
+                    <select asp-for="MemberID" asp-items="Model.MemberList" class="form-select">
+                        <option value="">All Businesses</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 filter-status">
+                    <label asp-for="MembershipStatusID" class="form-label fw-bold">Status</label>
+                    <select asp-for="MembershipStatusID" asp-items="Model.StatusList" class="form-select">
+                        <option value="">All Statuses</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 filter-membership-type">
+                    <label asp-for="MembershipTypeID" class="form-label fw-bold">Membership Type</label>
+                    <select asp-for="MembershipTypeID" asp-items="Model.MembershipTypeList" class="form-select">
+                        <option value="">All Types</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 filter-city">
+                    <label asp-for="City" class="form-label fw-bold">City</label>
+                    <select asp-for="City" asp-items="Model.CityList" class="form-select">
+                        <option value="">All Cities</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 filter-cancel-reason">
+                    <label asp-for="CancellationReasonID" class="form-label fw-bold">Cancellation Reason</label>
+                    <select asp-for="CancellationReasonID" asp-items="Model.CancellationReasonList" class="form-select">
+                        <option value="">All Reasons</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 filter-category">
+                    <label asp-for="MembershipCategoryID" class="form-label fw-bold">Category</label>
+                    <select asp-for="MembershipCategoryID" asp-items="Model.CategoryList" class="form-select">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 filter-subcategory">
+                    <label asp-for="MembershipSubCategoryID" class="form-label fw-bold">Subcategory</label>
+                    <select asp-for="MembershipSubCategoryID" asp-items="Model.SubCategoryList" class="form-select">
+                        <option value="">All Subcategories</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 filter-renewal-window">
+                    <label asp-for="RenewalWindowDays" class="form-label fw-bold">Renewal Window</label>
+                    <select asp-for="RenewalWindowDays" asp-items="Model.RenewalWindowList" class="form-select"></select>
+                </div>
+
+                <div class="col-md-2 filter-date">
+                    <label asp-for="FromDate" class="form-label fw-bold">From Date</label>
+                    <input asp-for="FromDate" type="date" class="form-control" />
+                </div>
+
+                <div class="col-md-2 filter-date">
+                    <label asp-for="ToDate" class="form-label fw-bold">To Date</label>
+                    <input asp-for="ToDate" type="date" class="form-control" />
+                </div>
+
+                <div class="col-md-4 filter-discount-active">
+                    <div class="form-check mt-4 pt-2">
+                        <input asp-for="ActiveDiscountsOnly" class="form-check-input" />
+                        <label asp-for="ActiveDiscountsOnly" class="form-check-label">
+                            Active Discounts Only
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-4 filter-discount-participant">
+                    <div class="form-check mt-4 pt-2">
+                        <input asp-for="DiscountParticipantOnly" class="form-check-input" />
+                        <label asp-for="DiscountParticipantOnly" class="form-check-label">
+                            Discount Participant Only
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-3 filter-yoy-metric">
+                    <label asp-for="ComparisonMetric" class="form-label fw-bold">Comparison Metric</label>
+                    <select asp-for="ComparisonMetric" asp-items="Model.ComparisonMetricList" class="form-select"></select>
+                </div>
+
+                <div class="col-md-3 filter-yoy-year1">
+                    <label asp-for="CompareYear1" class="form-label fw-bold">Year 1</label>
+                    <select asp-for="CompareYear1" asp-items="Model.CompareYear1List" class="form-select"></select>
+                </div>
+
+                <div class="col-md-3 filter-yoy-year2">
+                    <label asp-for="CompareYear2" class="form-label fw-bold">Year 2</label>
+                    <select asp-for="CompareYear2" asp-items="Model.CompareYear2List" class="form-select"></select>
+                </div>
+
+                <div class="col-md-3 filter-yoy-mode">
+                    <label asp-for="CompareMode" class="form-label fw-bold">Compare Mode</label>
+                    <select asp-for="CompareMode" asp-items="Model.CompareModeList" class="form-select" id="CompareMode"></select>
+                </div>
+
+                <div class="col-md-3 filter-yoy-viewtype">
+                    <label asp-for="YearOverYearViewType" class="form-label fw-bold">View Option</label>
+                    <select asp-for="YearOverYearViewType" asp-items="Model.YearOverYearViewTypeList" class="form-select"></select>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <div>
+                <label class="form-label fw-bold">Choose Columns</label>
+                <div class="row g-2" id="columnOptionsWrap">
+                    @for (int i = 0; i < Model.ColumnOptions.Count; i++)
+                    {
+                        <div class="col-md-3 column-option"
+                             data-column="@Model.ColumnOptions[i].Value">
+                            <div class="form-check">
+                                <input class="form-check-input report-column-checkbox"
+                                       type="checkbox"
+                                       name="SelectedColumns"
+                                       value="@Model.ColumnOptions[i].Value"
+                                       @(Model.ColumnOptions[i].IsChecked ? "checked" : null) />
+                                <label class="form-check-label">
+                                    @Model.ColumnOptions[i].Text
+                                </label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2 flex-wrap">
+                <button type="submit" name="actionButton" value="Preview" class="btn btn-notl-blue">
+                    <i class="fa-solid fa-table me-1"></i> Preview Report
+                </button>
+                <button type="submit" name="actionButton" value="Reset" class="btn btn-outline-secondary">
+                    <i class="fa-solid fa-rotate-left me-1"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (Model.Rows.Any())
+{
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+            <span>@Model.ReportTitle</span>
+            <span class="small text-muted">@Model.ResultCount result(s)</span>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <div><strong>Generated:</strong> @Model.GeneratedOnText</div>
+                @if (Model.AppliedFilters.Any())
+                {
+                    <div class="mt-2">
+                        <strong>Applied Filters:</strong>
+                        <ul class="mb-0">
+                            @foreach (var filter in Model.AppliedFilters)
+                            {
+                                <li>@filter</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex gap-2 mb-3 flex-wrap">
+                <form asp-action="DownloadCsv" method="post">
+                    @Html.AntiForgeryToken()
+                    <partial name="_ReportHiddenFields" model="Model" />
+                    <button type="submit" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+                    </button>
+                </form>
+
+                <form asp-action="Print" method="post" target="_blank">
+                    @Html.AntiForgeryToken()
+                    <partial name="_ReportHiddenFields" model="Model" />
+                    <button type="submit" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-print me-1"></i> Printable View
+                    </button>
+                </form>
+            </div>
+
+            @if (Model.ReportType == "YearOverYear" && Model.YearOverYearViewType != "table")
+            {
+                <div class="mb-4">
+                    <canvas id="yearOverYearChart" style="min-height:340px;"></canvas>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                @foreach (var col in Model.SelectedColumns)
+                                {
+                                    <th>
+                                        @(
+                                                                    col switch
+                                                                    {
+                                                                        "BusinessName" => "Business Name",
+                                                                        "ContactName" => "Contact Name",
+                                                                        "Email" => "Email",
+                                                                        "Phone" => "Phone",
+                                                                        "City" => "City",
+                                                                        "Status" => "Status",
+                                                                        "MembershipType" => "Membership Type",
+                                                                        "Category" => "Category",
+                                                                        "SubCategory" => "Subcategory",
+                                                                        "AnnualFee" => "Annual Fee",
+                                                                        "RenewalDate" => "Renewal Date",
+                                                                        "DateJoined" => "Date Joined",
+                                                                        "DiscountParticipant" => "Discount Participant",
+                                                                        "CancellationReason" => "Cancellation Reason",
+                                                                        "DiscountTitle" => "Discount Title",
+                                                                        "DiscountIsActive" => "Discount Active",
+                                                                        "DiscountStartDate" => "Discount Start Date",
+                                                                        "DiscountEndDate" => "Discount End Date",
+                                                                        "MemberCount" => "Member Count",
+                                                                        "RevenueTotal" => "Revenue Total",
+                                                                        "MetricName" => "Metric",
+                                                                        "PeriodLabel" => "Period",
+                                                                        "Year1" => "Year 1",
+                                                                        "Year2" => "Year 2",
+                                                                        "Year1Value" => "Year 1 Value",
+                                                                        "Year2Value" => "Year 2 Value",
+                                                                        "DifferenceValue" => "Difference",
+                                                                        _ => col
+                                                                    })
+                        </th>
+                                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>
+                                    @foreach (var col in Model.SelectedColumns)
+                                    {
+                                        <td>
+                                            @switch (col)
+                                            {
+                                                case "BusinessName":
+                                                    @row.BusinessName
+                                                    break;
+                                                case "ContactName":
+
+                                                    @row.ContactName
+                                                    break;
+                                                case "Email":
+
+                                                    @row.Email
+                                                    break;
+                                                case "Phone":
+
+                                                    @row.Phone
+                                                    break;
+                                                case "City":
+
+                                                    @row.City
+                                                    break;
+                                                case "Status":
+
+                                                    @row.Status
+                                                    break;
+                                                case "MembershipType":
+
+                                                    @row.MembershipType
+                                                    break;
+                                                case "Category":
+
+                                                    @row.Category
+                                                    break;
+                                                case "SubCategory":
+
+                                                    @row.SubCategory
+                                                    break;
+                                                case "AnnualFee":
+
+                                                    @row.AnnualFee.ToString("C")
+                                                    break;
+                                                case "RenewalDate":
+
+                                                    @(row.RenewalDate?.ToString("yyyy-MM-dd"))
+                                                    break;
+                                                case "DateJoined":
+
+                                                    @(row.DateJoined?.ToString("yyyy-MM-dd"))
+                                                    break;
+                                                case "DiscountParticipant":
+
+                                                    @(row.DiscountParticipant ? "Yes" : "No")
+                                                    break;
+                                                case "CancellationReason":
+
+                                                    @row.CancellationReason
+                                                    break;
+                                                case "DiscountTitle":
+
+                                                    @row.DiscountTitle
+                                                    break;
+                                                case "DiscountIsActive":
+
+                                                    @(row.DiscountIsActive ? "Yes" : "No")
+                                                    break;
+                                                case "DiscountStartDate":
+
+                                                    @(row.DiscountStartDate?.ToString("yyyy-MM-dd"))
+                                                    break;
+                                                case "DiscountEndDate":
+
+                                                    @(row.DiscountEndDate?.ToString("yyyy-MM-dd"))
+                                                    break;
+                                                case "MemberCount":
+
+                                                    @row.MemberCount
+                                                    break;
+                                                case "RevenueTotal":
+
+                                                    @row.RevenueTotal.ToString("C")
+                                                    break;
+                                                case "MetricName":
+
+                                                    @row.MetricName
+                                                    break;
+                                                case "PeriodLabel":
+
+                                                    @row.PeriodLabel
+                                                    break;
+                                                case "Year1":
+
+                                                    @row.Year1
+                                                    break;
+                                                case "Year2":
+
+                                                    @row.Year2
+                                                    break;
+                                                case "Year1Value":
+
+                                                    @row.Year1Value
+                                                    break;
+                                                case "Year2Value":
+
+                                                    @row.Year2Value
+                                                    break;
+                                                case "DifferenceValue":
+
+                                                    @row.DifferenceValue
+                                                    break;
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(Model.ReportTitle))
+{
+    <div class="card shadow-sm border-0">
+        <div class="card-body text-muted">
+            No results found for the selected report criteria.
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const reportColumnMap = {
+            Members: [
+                "BusinessName", "ContactName", "Email", "Phone", "City", "Status",
+                "MembershipType", "Category", "SubCategory", "AnnualFee",
+                "RenewalDate", "DateJoined", "DiscountParticipant", "CancellationReason"
+            ],
+            Renewals: [
+                "BusinessName", "ContactName", "Email", "Phone", "City",
+                "Status", "MembershipType", "AnnualFee", "RenewalDate", "DateJoined"
+            ],
+            Cancelled: [
+                "BusinessName", "ContactName", "Email", "Phone", "City",
+                "Status", "MembershipType", "AnnualFee", "RenewalDate",
+                "CancellationReason"
+            ],
+            Discounts: [
+                "BusinessName", "ContactName", "Email", "Phone", "City",
+                "DiscountTitle", "DiscountIsActive", "DiscountStartDate", "DiscountEndDate"
+            ],
+            DiscountParticipation: [
+                "BusinessName", "ContactName", "Email", "Phone", "City",
+                "Status", "DiscountParticipant", "DiscountTitle", "DiscountIsActive",
+                "DiscountStartDate", "DiscountEndDate"
+            ],
+            RevenueByType: [
+                "MembershipType", "MemberCount", "RevenueTotal"
+            ],
+            CategoryBreakdown: [
+                "Category", "MemberCount"
+            ],
+            SubCategoryBreakdown: [
+                "Category", "SubCategory", "MemberCount"
+            ],
+            YearOverYear: [
+                "MetricName", "PeriodLabel", "Year1", "Year2", "Year1Value", "Year2Value", "DifferenceValue"
+            ]
+        };
+
+        const reportDefaultColumnMap = {
+            Members: [
+                "BusinessName", "ContactName", "Email", "Phone", "City", "Status", "MembershipType", "AnnualFee", "RenewalDate"
+            ],
+            Renewals: [
+                "BusinessName", "ContactName", "City", "Status", "MembershipType", "AnnualFee", "RenewalDate"
+            ],
+            Cancelled: [
+                "BusinessName", "ContactName", "City", "Status", "CancellationReason", "AnnualFee", "RenewalDate"
+            ],
+            Discounts: [
+                "BusinessName", "DiscountTitle", "DiscountIsActive", "DiscountStartDate", "DiscountEndDate", "ContactName", "Email"
+            ],
+            DiscountParticipation: [
+                "BusinessName", "City", "Status", "DiscountParticipant", "DiscountTitle", "DiscountIsActive"
+            ],
+            RevenueByType: [
+                "MembershipType", "MemberCount", "RevenueTotal"
+            ],
+            CategoryBreakdown: [
+                "Category", "MemberCount"
+            ],
+            SubCategoryBreakdown: [
+                "Category", "SubCategory", "MemberCount"
+            ],
+            YearOverYear: [
+                "MetricName", "PeriodLabel", "Year1Value", "Year2Value", "DifferenceValue"
+            ]
+        };
+
+        function toggleFilters() {
+            const reportType = document.getElementById("ReportType").value;
+
+            const allFilters = [
+                "filter-search", "filter-member", "filter-status", "filter-membership-type", "filter-city",
+                "filter-cancel-reason", "filter-category", "filter-subcategory",
+                "filter-renewal-window", "filter-date", "filter-discount-active",
+                "filter-discount-participant", "filter-yoy-metric", "filter-yoy-year1",
+                "filter-yoy-year2", "filter-yoy-mode", "filter-yoy-viewtype"
+            ];
+
+            allFilters.forEach(cls => {
+                document.querySelectorAll("." + cls).forEach(el => el.classList.add("d-none"));
+            });
+
+            if (reportType === "Members") {
+                showFilters(["filter-search", "filter-status", "filter-membership-type", "filter-city", "filter-category", "filter-subcategory", "filter-date", "filter-discount-participant"]);
+            }
+            else if (reportType === "Renewals") {
+                showFilters(["filter-status", "filter-membership-type", "filter-city", "filter-renewal-window", "filter-date"]);
+            }
+            else if (reportType === "Cancelled") {
+                showFilters(["filter-cancel-reason", "filter-city", "filter-date"]);
+            }
+            else if (reportType === "Discounts") {
+                showFilters(["filter-search", "filter-member", "filter-date", "filter-discount-active"]);
+            }
+            else if (reportType === "DiscountParticipation") {
+                showFilters(["filter-status", "filter-city", "filter-date", "filter-discount-active"]);
+            }
+            else if (reportType === "RevenueByType") {
+                showFilters(["filter-membership-type", "filter-date"]);
+            }
+            else if (reportType === "CategoryBreakdown") {
+                showFilters(["filter-category", "filter-date"]);
+            }
+            else if (reportType === "SubCategoryBreakdown") {
+                showFilters(["filter-category", "filter-subcategory", "filter-date"]);
+            }
+            else if (reportType === "YearOverYear") {
+                showFilters(["filter-yoy-metric", "filter-yoy-year1", "filter-yoy-year2", "filter-yoy-mode", "filter-yoy-viewtype"]);
+            }
+        }
+
+        function showFilters(classNames) {
+            classNames.forEach(cls => {
+                document.querySelectorAll("." + cls).forEach(el => el.classList.remove("d-none"));
+            });
+        }
+
+        function toggleRelevantColumns(resetToDefault = false) {
+            const reportType = document.getElementById("ReportType").value;
+            const allowedColumns = reportColumnMap[reportType] || [];
+            const defaultColumns = reportDefaultColumnMap[reportType] || [];
+
+            document.querySelectorAll(".column-option").forEach(option => {
+                const columnName = option.dataset.column;
+                const checkbox = option.querySelector(".report-column-checkbox");
+
+                if (allowedColumns.includes(columnName)) {
+                    option.classList.remove("d-none");
+
+                    if (resetToDefault) {
+                        checkbox.checked = defaultColumns.includes(columnName);
+                    }
+                } else {
+                    option.classList.add("d-none");
+                    checkbox.checked = false;
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            toggleFilters();
+            toggleRelevantColumns(false);
+
+            document.getElementById("ReportType").addEventListener("change", function () {
+                toggleFilters();
+                toggleRelevantColumns(true);
+            });
+
+            @if (Model.ReportType == "YearOverYear" && Model.YearOverYearViewType != "table" && Model.Rows.Any())
+            {
+                    <text>
+                    const yoyLabels = @Html.Raw(JsonSerializer.Serialize(yoyLabels));
+                    const yoyYear1Values = @Html.Raw(JsonSerializer.Serialize(yoyYear1Values));
+                    const yoyYear2Values = @Html.Raw(JsonSerializer.Serialize(yoyYear2Values));
+                    const yoyChartType = "@Model.YearOverYearViewType";
+                    const yoyYear1Label = "@(Model.Rows.First().Year1?.ToString() ?? "Year 1")";
+                    const yoyYear2Label = "@(Model.Rows.First().Year2?.ToString() ?? "Year 2")";
+
+                    const canvas = document.getElementById("yearOverYearChart");
+                    if (canvas) {
+                        new Chart(canvas, {
+                            type: yoyChartType,
+                            data: {
+                                labels: yoyLabels,
+                                datasets: [
+                                    {
+                                        label: yoyYear1Label,
+                                        data: yoyYear1Values,
+                                        borderWidth: 1,
+                                        fill: yoyChartType === "line"
+                                    },
+                                    {
+                                        label: yoyYear2Label,
+                                        data: yoyYear2Values,
+                                        borderWidth: 1,
+                                        fill: yoyChartType === "line"
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false
+                            }
+                        });
+                    }
+                    </text>
+            }
+        });
+    </script>
+}

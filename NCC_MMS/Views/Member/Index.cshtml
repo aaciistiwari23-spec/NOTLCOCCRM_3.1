@@ -1,0 +1,389 @@
+﻿@model NCC_MMS.Utilities.PaginatedList<NCC_MMS.Models.Member>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Member Management";
+    string sortField = ViewData["sortField"]?.ToString() ?? "Business";
+    string sortDirection = ViewData["sortDirection"]?.ToString() ?? "asc";
+    string currentUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+
+    string SortIcon(string field)
+    {
+        if (sortField == field) return sortDirection == "asc" ? "▲" : "▼";
+        return "↕";
+    }
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="page-title m-0">Chamber Members</h1>
+
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fa-solid fa-file-excel me-1"></i> Export Reports
+            </button>
+            <ul class="dropdown-menu shadow" aria-labelledby="exportDropdown">
+                <li>
+                    <a class="dropdown-item fw-bold"
+                       asp-action="DownloadCsv"
+                       asp-route-SearchString="@ViewData["SearchString"]"
+                       asp-route-statusID="@Context.Request.Query["statusID"]"
+                       asp-route-city="@Context.Request.Query["city"]"
+                       asp-route-categoryID="@Context.Request.Query["categoryID"]"
+                       asp-route-subCategoryID="@Context.Request.Query["subCategoryID"]"
+                       asp-route-renewalFrom="@Context.Request.Query["renewalFrom"]"
+                       asp-route-renewalTo="@Context.Request.Query["renewalTo"]">
+                        <i class="fa-solid fa-users me-2 text-primary"></i> Current Result
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li><div class="dropdown-header fw-bold">Upcoming Renewals</div></li>
+                <li>
+                    <a class="dropdown-item" asp-action="DownloadRenewalReport" asp-route-days="30">
+                        <i class="fa-solid fa-clock me-2 text-warning"></i> 30-Day Outreach
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-action="DownloadRenewalReport" asp-route-days="60">
+                        <i class="fa-solid fa-calendar-days me-2 text-info"></i> 60-Day Outreach
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-action="DownloadRenewalReport" asp-route-days="90">
+                        <i class="fa-solid fa-calendar-week me-2 text-primary"></i> 90-Day Outreach
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item text-danger" asp-action="DownloadCancelledReport">
+                        <i class="fa-solid fa-user-xmark me-2"></i> Cancelled Members Report
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#csvUploadModal">
+            <i class="fa-solid fa-upload me-1"></i> Upload CSV
+        </button>
+
+        <a asp-action="Create" asp-route-returnURL="@currentUrl" class="btn btn-notl-blue">
+            <i class="fa-solid fa-plus me-1"></i> Create Member
+        </a>
+    </div>
+</div>
+
+<form asp-action="Index" method="get">
+    <input type="hidden" name="sortDirection" value="@sortDirection" />
+    <input type="hidden" name="sortField" value="@sortField" />
+
+    <div class="form-horizontal">
+        <button class="btn @ViewData["Filtering"] mb-3"
+                type="button"
+                data-bs-toggle="collapse"
+                id="filterToggle"
+                data-bs-target="#collapseFilter"
+                aria-expanded="false"
+                aria-controls="collapseFilter">
+            <i class="fa-solid fa-filter me-1"></i> Filter/Search
+            <span class="badge bg-light text-dark border ms-1">@((int)(ViewData["numberFilters"] ?? 0))</span>
+        </button>
+
+        <div class="collapse @ViewData["ShowFilter"] mb-4" id="collapseFilter">
+            <div class="card card-body bg-light border-0 shadow-sm">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="SearchString" class="form-label fw-bold text-notl-blue">Search</label>
+                        <input type="text" id="SearchString" name="SearchString"
+                               value="@ViewData["SearchString"]" class="form-control"
+                               placeholder="Business Name" />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="statusID" class="form-label fw-bold text-notl-blue">Membership Status</label>
+                        <select id="statusID" class="form-select" name="statusID" asp-items="@(ViewData["statusID"] as SelectList)">
+                            <option value="">All Statuses</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="city" class="form-label fw-bold text-notl-blue">City</label>
+                        <select id="city" name="city" class="form-select" asp-items="@(ViewData["CityList"] as SelectList)">
+                            <option value="">All Cities</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="categoryID" class="form-label fw-bold text-notl-blue">Category</label>
+                        <select id="categoryID" name="categoryID" class="form-select" asp-items="@(ViewData["CategoryList"] as SelectList)">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="subCategoryID" class="form-label fw-bold text-notl-blue">Subcategory</label>
+                        <select id="subCategoryID" name="subCategoryID" class="form-select" asp-items="@(ViewData["SubCategoryList"] as SelectList)">
+                            <option value="">All Subcategories</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="renewalFrom" class="form-label fw-bold text-notl-blue">Renewal From</label>
+                        <input type="date" id="renewalFrom" name="renewalFrom" class="form-control" value="@ViewData["renewalFrom"]" />
+                    </div>
+                    <div class="col-md-2">
+                        <label for="renewalTo" class="form-label fw-bold text-notl-blue">Renewal To</label>
+                        <input type="date" id="renewalTo" name="renewalTo" class="form-control" value="@ViewData["renewalTo"]" />
+                    </div>
+                    <div class="col-12 d-flex justify-content-end gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-notl-blue px-5">Apply</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="industrial-panel">
+            <div class="table-responsive page-table-wrap">
+                <table class="table table-hover align-middle mb-0">
+                    <caption class="visually-hidden">List of Chamber Members</caption>
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">
+                                <button type="submit" name="actionButton" value="Business" class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue">
+                                    Business <span class="ms-1">@SortIcon("Business")</span>
+                                </button>
+                            </th>
+                            <th scope="col">
+                                <button type="submit" name="actionButton" value="Contact" class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue">
+                                    Primary Contact <span class="ms-1" aria-hidden="true">@SortIcon("Contact")</span>
+                                </button>
+                            </th>
+                            <th scope="col">
+                                <button type="submit" name="actionButton" value="City" class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue">
+                                    City <span class="ms-1">@SortIcon("City")</span>
+                                </button>
+                            </th>
+                            <th scope="col">
+                                <button type="submit" name="actionButton" value="Renewal" class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue">
+                                    Renewal <span class="ms-1">@SortIcon("Renewal")</span>
+                                </button>
+                            </th>
+                            <th scope="col">
+                                <button type="submit" name="actionButton" value="Status" class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue">
+                                    Status <span class="ms-1">@SortIcon("Status")</span>
+                                </button>
+                            </th>
+                            <th scope="col">
+                                <button type="submit" name="actionButton" value="Category" class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue">
+                                    Category <span class="ms-1" aria-hidden="true">@SortIcon("Category")</span>
+                                </button>
+                            </th>
+                            <th scope="col" class="text-center fw-bold text-notl-blue">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-muted">No members found.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                var primary = item.Contacts.OrderBy(c => c.ID).FirstOrDefault();
+
+                                string statusClass = (item.MembershipStatus?.Name) switch
+                                {
+                                    "Active" => "status-active",
+                                    "Pending" => "status-pending",
+                                    "Expired" => "status-expired",
+                                    "Archived" => "status-archived",
+                                    "Cancelled" => "status-cancelled",
+                                    _ => "status-default"
+                                };
+
+                                bool canArchive = (ViewData["CanArchiveMap"] as IDictionary<int, bool>)?.ContainsKey(item.ID) == true
+                                && (ViewData["CanArchiveMap"] as IDictionary<int, bool>)![item.ID];
+
+                                <tr>
+                                    <td class="fw-bold">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.ID"
+                                           asp-route-returnURL="@currentUrl"
+                                           class="text-notl-blue text-decoration-none fw-bold">
+                                            @item.BusinessName
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @if (primary != null)
+                                        {
+                                            <div class="d-flex flex-column small">
+                                                <span class="fw-semibold">@primary.Summary</span>
+                                                <a href="mailto:@primary.Email" class="text-decoration-none">@primary.Email</a>
+                                                <a href="tel:@primary.Phone" class="text-decoration-none">@primary.PhoneWithExtension</a>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">@item.City</td>
+                                    <td class="text-nowrap">@item.RenewalDate.ToString("yyyy-MM-dd")</td>
+                                    <td>
+                                        <span class="status-chip @statusClass">
+                                            @item.MembershipStatus?.Name
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @foreach (var c in item.MemberClassifications
+                                                                        .OrderBy(x => x.MembershipSubCategory.MembershipCategory.Name)
+                                                                        .ThenBy(x => x.MembershipSubCategory.Name))
+                                        {
+                                            <span class="badge bg-light text-notl-night border d-block mb-1 text-start">
+                                                <span class="fw-normal">@c.MembershipSubCategory.MembershipCategory.Name:</span>
+                                                <span>@c.MembershipSubCategory.Name</span>
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="action-group d-inline-flex gap-2 flex-wrap">
+                                            <a asp-action="Details" asp-route-id="@item.ID" asp-route-returnURL="@currentUrl" class="btn btn-sm btn-outline-notl" data-bs-toggle="tooltip" title="Details">
+                                                <i class="fa-solid fa-circle-info"></i>
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@item.ID" asp-route-returnURL="@currentUrl" class="btn btn-sm btn-outline-notl" data-bs-toggle="tooltip" title="Edit">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+
+                                            @if (canArchive)
+                                            {
+                                                <a asp-action="Archive" asp-route-id="@item.ID" asp-route-returnURL="@currentUrl" class="btn btn-sm btn-outline-danger-notl" data-bs-toggle="tooltip" title="Archive">
+                                                    <i class="fa-solid fa-box-archive"></i>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled data-bs-toggle="tooltip" title="Only expired or cancelled members can be archived">
+                                                    <i class="fa-solid fa-box-archive"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>  
+
+        <div class="mt-3">
+            <partial name="_PagingNavBar" />
+        </div>
+    </div>
+</form>
+
+<div class="modal fade" id="csvUploadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content shadow border-0">
+            <form asp-action="UploadCsv" method="post" enctype="multipart/form-data" onsubmit="showLoadingToast()">
+                @Html.AntiForgeryToken()
+                <div class="modal-header text-white" style="background-color: var(--notl-blue);">
+                    <h5 class="modal-title"><i class="fa-solid fa-file-import me-2"></i>Import Members CSV</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <p class="text-muted small mb-3">
+                        <strong>Required Column Order:</strong><br />
+                        <code class="d-block bg-dark text-light p-2 mt-2 rounded" style="word-break: break-all;">
+                            BusinessName, FirstName, LastName, Email, Phone, Extension, JobTitle, Address, City, Province, PostalCode, Employees, MembershipType, Fee, Renewal, Status, DiscountProgram, Joined, Website, LinkedIn, Instagram, Facebook, Category, Subcategory
+                        </code>
+                    </p>
+                    <div class="input-group">
+                        <label for="csvFile" class="visually-hidden">Upload CSV File</label>
+                        <input type="file"
+                               id="csvFile"
+                               name="csvFile"
+                               class="form-control"
+                               accept=".csv"
+                               required
+                               aria-label="Upload CSV File" />
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-notl-blue px-4">Begin Import</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showLoadingToast() {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('csvUploadModal'));
+            if (modal) modal.hide();
+
+            const loadToastEl = document.getElementById('loadingToast');
+            if (loadToastEl) {
+                const toast = new bootstrap.Toast(loadToastEl);
+                toast.show();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            [...document.querySelectorAll('[data-bs-toggle="tooltip"]')].forEach(el => new bootstrap.Tooltip(el));
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const categoryDropdown = document.getElementById("categoryID");
+            const subCategoryDropdown = document.getElementById("subCategoryID");
+
+            if (categoryDropdown && subCategoryDropdown) {
+                categoryDropdown.addEventListener("change", function () {
+                    const selectedCategoryId = this.value;
+
+                    fetch(`/Member/GetSubCategories?categoryID=${selectedCategoryId}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            subCategoryDropdown.innerHTML = '<option value="">All Subcategories</option>';
+
+                            data.forEach(function (item) {
+                                const option = document.createElement("option");
+                                option.value = item.id;
+                                option.text = item.name;
+                                subCategoryDropdown.appendChild(option);
+                            });
+                        })
+                        .catch(error => {
+                            console.error("Error loading subcategories:", error);
+                        });
+                });
+            }
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const storageKey = "pageScroll_" + window.location.pathname;
+
+            const savedScroll = sessionStorage.getItem(storageKey);
+            if (savedScroll !== null) {
+                window.scrollTo(0, parseInt(savedScroll));
+                sessionStorage.removeItem(storageKey);
+            }
+
+            document.querySelectorAll('form').forEach(form => {
+                form.addEventListener('submit', function () {
+                    sessionStorage.setItem(storageKey, window.scrollY);
+                });
+            });
+
+            document.querySelectorAll('a').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
+                    link.addEventListener('click', function () {
+                        sessionStorage.setItem(storageKey, window.scrollY);
+                    });
+                }
+            });
+        });
+    </script>
+}

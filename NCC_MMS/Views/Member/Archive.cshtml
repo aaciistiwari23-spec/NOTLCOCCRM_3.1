@@ -1,0 +1,53 @@
+﻿@model NCC_MMS.Models.Member
+
+@{
+    ViewData["Title"] = "Archive Member";
+    var returnUrl = ViewData["returnURL"]?.ToString() ?? Url.Action("Index", "Member");
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="page-title m-0">Archive Member</h1>
+    <a href="@returnUrl" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back To List
+    </a>
+</div>
+
+<div class="alert alert-warning shadow-sm border-start border-warning border-5" role="alert">
+    This will set the member status to <strong>Archived</strong>. The record will remain in the system for historical reference and reporting.
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white fw-bold">Archive Confirmation</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Business</dt>
+            <dd class="col-sm-9">@Model.BusinessName</dd>
+
+            <dt class="col-sm-3">Current Status</dt>
+            <dd class="col-sm-9">@Model.MembershipStatus?.Name</dd>
+
+            @if (Model.MembershipStatus?.Name == "Cancelled")
+            {
+                <dt class="col-sm-3">Cancellation Reason</dt>
+                <dd class="col-sm-9">
+                    @(string.IsNullOrWhiteSpace(Model.CancellationReason?.Reason) ? "Not Specified" : Model.CancellationReason?.Reason)
+                </dd>
+            }
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Archive" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.ID" />
+    <input type="hidden" name="returnURL" value="@returnUrl" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">
+            <i class="fa-solid fa-box-archive me-1"></i> Confirm Archive
+        </button>
+        <a href="@returnUrl" class="btn btn-outline-secondary">
+            Cancel
+        </a>
+    </div>
+</form>

@@ -1,0 +1,55 @@
+﻿@model NCC_MMS.ViewModels.MemberRegisterVM
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Member Register";
+}
+
+<div class="text-center mb-4">
+    <div class="auth-icon-wrap mb-3 mx-auto">
+        <i class="fa-solid fa-user-plus"></i>
+    </div>
+    <h2 class="fw-bold text-notl-blue mb-1">Member Registration</h2>
+    <div class="text-muted">Create your Member App login</div>
+</div>
+
+<form asp-action="MemberRegister" method="post" novalidate>
+    @Html.AntiForgeryToken()
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3"></div>
+    }
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label fw-bold"></label>
+        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label fw-bold"></label>
+        <input asp-for="Password" class="form-control form-control-lg" placeholder="Create a password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="ConfirmPassword" class="form-label fw-bold"></label>
+        <input asp-for="ConfirmPassword" class="form-control form-control-lg" placeholder="Confirm your password" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+    </div>
+
+    <div class="d-grid mb-3">
+        <button type="submit" class="btn btn-notl-blue btn-lg">
+            <i class="fa-solid fa-circle-check me-2"></i>REGISTER
+        </button>
+    </div>
+
+    <div class="text-center small">
+        Already have an account?
+        <a asp-action="MemberLogin">Login here</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

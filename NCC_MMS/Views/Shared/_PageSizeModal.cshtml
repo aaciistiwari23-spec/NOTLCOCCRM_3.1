@@ -1,0 +1,37 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+
+@* 1. Added role and aria-modal *@
+<div class="modal fade" id="pageSizeModal" tabindex="-1"
+     aria-labelledby="pageSizeModalLabel" aria-hidden="true"
+     role="dialog" aria-modal="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="pageSizeModalLabel">Change Page Size</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="alert alert-light mb-3" role="status">
+                    Select how many records to show per page.
+                </div>
+
+                <div class="mb-3">
+                    <label for="pageSizeID" class="form-label fw-semibold">Page Size</label>
+                    <select id="pageSizeID"
+                            class="form-select"
+                            name="pageSizeID"
+                            asp-items="@(ViewData["pageSizeID"] as SelectList)">
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                
+                <button type="submit" class="btn btn-primary">Apply Changes</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>

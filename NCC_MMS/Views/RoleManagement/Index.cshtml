@@ -1,0 +1,167 @@
+﻿@model NCC_MMS.ViewModels.RoleManagementVM
+@{
+    ViewData["Title"] = "Role Management";
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="page-title m-0">Role Management</h1>
+        </div>
+
+        <a asp-controller="Account" asp-action="StaffCreate" class="btn btn-notl-blue">
+            <i class="fa-solid fa-user-plus me-2"></i>Create Staff Account
+        </a>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger shadow-sm border-0">
+            <div class="fw-bold mb-1">Please fix the following:</div>
+            <div asp-validation-summary="All" class="mb-0"></div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-xl-4">
+            <div class="industrial-panel p-4 mb-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-3 fs-4 text-notl-blue">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">System Roles</h5>
+                        <div class="text-muted small">Fixed business roles only</div>
+                    </div>
+                </div>
+
+                <div class="small text-muted mb-3">
+                    Custom role creation is disabled to keep permissions clean and consistent.
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-dark">Admin</span>
+                    <span class="badge bg-primary">Sales</span>
+                    <span class="badge bg-success">Finance</span>
+                    <span class="badge bg-info text-dark">Manager</span>
+                    <span class="badge bg-secondary">Staff</span>
+                    <span class="badge bg-light text-dark border">Member</span>
+                </div>
+            </div>
+
+            <div class="industrial-panel p-4">
+                <h5 class="fw-bold mb-3">Assign or Remove Role</h5>
+
+                <form asp-action="Index" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="UserId" class="form-label fw-bold"></label>
+                        <select asp-for="UserId" asp-items="Model.UserList" class="form-select">
+                            <option value="">Select Internal User</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="RoleName" class="form-label fw-bold"></label>
+                        <select asp-for="RoleName" asp-items="Model.RoleList" class="form-select">
+                            <option value="">Select Role</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="actionButton" value="AddRole" class="btn btn-notl-blue">
+                            <i class="fa-solid fa-user-check me-2"></i>Assign Role
+                        </button>
+                        <button type="submit" name="actionButton" value="RemoveRole" class="btn btn-outline-danger-notl">
+                            <i class="fa-solid fa-user-minus me-2"></i>Remove Role
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-xl-8">
+            <div class="industrial-panel overflow-hidden">
+                <div class="p-3 border-bottom bg-light fw-bold">
+                    Internal Users and Current Roles
+                </div>
+
+                <div class="page-table-wrap">
+                    <table class="table mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Roles</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.ExistingUsers.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-muted">No users found.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                foreach (var user in Model.ExistingUsers)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@user.Email</td>
+                                        <td>
+                                            @if (user.IsActive)
+                                            {
+                                                <span class="badge bg-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Inactive</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (user.Roles.Any())
+                                            {
+                                                foreach (var role in user.Roles)
+                                                {
+                                                    string badgeClass = role switch
+                                                    {
+                                                        "Admin" => "bg-dark",
+                                                        "Sales" => "bg-primary",
+                                                        "Finance" => "bg-success",
+                                                        "Manager" => "bg-info text-dark",
+                                                        "Staff" => "bg-secondary",
+                                                        _ => "bg-light text-dark border"
+                                                    };
+
+                                                    <span class="badge @badgeClass me-1">@role</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">No roles assigned</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            <form asp-action="Index" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="targetUserId" value="@user.UserId" />
+                                                <button type="submit"
+                                                        name="actionButton"
+                                                        value="ToggleActive"
+                                                        class="btn btn-sm @(user.IsActive ? "btn-outline-danger-notl" : "btn-outline-success")">
+                                                    @(user.IsActive ? "Deactivate" : "Activate")
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

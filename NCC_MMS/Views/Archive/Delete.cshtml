@@ -1,0 +1,42 @@
+﻿@model NCC_MMS.Models.Member
+
+@{
+    ViewData["Title"] = "Delete Archived Member";
+    var returnURL = ViewData["returnURL"]?.ToString() ?? Url.Action("Index", "Archive");
+}
+
+<h1 class="page-title mb-4">Delete Permanently</h1>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-start border-danger border-5 mb-3" role="alert">
+        <i class="fa-solid fa-circle-exclamation me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <p class="mb-2">
+            You are about to permanently delete:
+        </p>
+
+        <div class="fw-bold fs-5 text-notl-blue mb-3">@Model.BusinessName</div>
+
+        <div class="alert alert-warning">
+            This cannot be undone.
+        </div>
+
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.ID" />
+            <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion ?? Array.Empty<byte>())" />
+            <input type="hidden" name="returnURL" value="@returnURL" />
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">Delete Permanently</button>
+                <a href="@returnURL" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,118 @@
+﻿@model IEnumerable<NCC_MMS.Models.DiscountOffer>
+
+@{
+    Layout = null;
+    var title = ViewData["ReportTitle"]?.ToString() ?? "Discount Offers Report";
+    var generatedOn = ViewData["ReportGeneratedOn"]?.ToString() ?? "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@title</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            color: #282828;
+        }
+
+        h1 {
+            color: #253A63;
+            border-left: 8px solid #A70303;
+            padding-left: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meta {
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th, td {
+            border: 1px solid #bbb;
+            padding: 10px;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        th {
+            background: #f4f4f4;
+            color: #253A63;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .print-bar {
+            margin-bottom: 20px;
+        }
+
+        @@media print {
+            .print-bar {
+                display: none;
+            }
+
+            body {
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-bar">
+        <button onclick="window.print()">Print / Save as PDF</button>
+    </div>
+
+    <h1>@title</h1>
+    <div class="meta">
+        Generated on: @generatedOn
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Offering Member</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Promo Code</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7">No discount offers found.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var d in Model)
+                {
+                    <tr>
+                        <td>@(d.OfferingMember?.BusinessName ?? "-")</td>
+                        <td>@d.Title</td>
+                        <td>@d.Description</td>
+                        <td>@(string.IsNullOrWhiteSpace(d.PromoCode) ? "-" : d.PromoCode)</td>
+                        <td>@d.StartDate.ToString("yyyy-MM-dd")</td>
+                        <td>@(d.EndDate.HasValue? d.EndDate.Value.ToString("yyyy-MM-dd") : "-")</td>
+                        <td class="status">@(d.IsActive ? "Active" : "Inactive")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</body>
+</html>

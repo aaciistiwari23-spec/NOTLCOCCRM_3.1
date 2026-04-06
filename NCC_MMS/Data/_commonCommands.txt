@@ -1,0 +1,3 @@
+﻿Update-Database -Context ChamberContext
+Add-Migration -Context ApplicationDbContext -OutputDir Data\Migrations Initial
+ Add-Migration -Context ChamberContext -OutputDir Data\FMMigration Initial

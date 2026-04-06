@@ -1,0 +1,88 @@
+﻿@model NCC_MMS.ViewModels.StaffProfileVM
+@{
+    ViewData["Title"] = "My Staff Profile";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-7 col-lg-8">
+            <div class="industrial-panel p-4 p-md-5 shadow-sm">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="me-3 fs-2 text-notl-blue">
+                        <i class="fa-solid fa-id-badge"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold text-notl-blue mb-1">My Staff Profile</h2>
+                        <div class="text-muted">Update your basic account details</div>
+                    </div>
+                </div>
+
+                <form asp-action="StaffProfile" method="post">
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3"></div>
+                    }
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label fw-bold"></label>
+                            <input asp-for="FirstName" class="form-control" placeholder="Enter first name" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label fw-bold"></label>
+                            <input asp-for="LastName" class="form-control" placeholder="Enter last name" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Email" class="form-label fw-bold"></label>
+                            <input asp-for="Email" class="form-control" placeholder="Enter your email" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="CurrentRolesText" class="form-label fw-bold"></label>
+                            <input asp-for="CurrentRolesText" class="form-control bg-light" readonly />
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="mb-2 fw-bold text-notl-blue">Change Password</div>
+                    <div class="text-muted small mb-3">Leave these blank if you do not want to change your password.</div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="NewPassword" class="form-label fw-bold"></label>
+                            <input asp-for="NewPassword" class="form-control" placeholder="Enter new password" />
+                            <span asp-validation-for="NewPassword" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmNewPassword" class="form-label fw-bold"></label>
+                            <input asp-for="ConfirmNewPassword" class="form-control" placeholder="Confirm new password" />
+                            <span asp-validation-for="ConfirmNewPassword" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-notl-blue btn-lg">
+                            <i class="fa-solid fa-floppy-disk me-2"></i>Save Changes
+                        </button>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

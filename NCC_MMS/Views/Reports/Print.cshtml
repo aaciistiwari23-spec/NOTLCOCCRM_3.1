@@ -1,0 +1,231 @@
+﻿@model NCC_MMS.ViewModels.ReportBuilderVM
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@Model.ReportTitle</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            padding: 24px;
+            font-size: 12px;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .meta {
+            margin-bottom: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f2f2f2;
+        }
+    </style>
+</head>
+<body onload="window.print()">
+    <h1>@Model.ReportTitle</h1>
+
+    <div class="meta">
+        <div><strong>Generated:</strong> @Model.GeneratedOnText</div>
+        <div><strong>Results:</strong> @Model.ResultCount</div>
+
+        @if (Model.AppliedFilters.Any())
+        {
+            <div class="mt-2">
+                <strong>Applied Filters:</strong>
+                <ul>
+                    @foreach (var filter in Model.AppliedFilters)
+                    {
+                        <li>@filter</li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                @foreach (var col in Model.SelectedColumns)
+                {
+                    <th>
+                        @(
+                                            col switch
+                                            {
+                                                "BusinessName" => "Business Name",
+                                                "ContactName" => "Contact Name",
+                                                "Email" => "Email",
+                                                "Phone" => "Phone",
+                                                "City" => "City",
+                                                "Status" => "Status",
+                                                "MembershipType" => "Membership Type",
+                                                "Category" => "Category",
+                                                "SubCategory" => "Subcategory",
+                                                "AnnualFee" => "Annual Fee",
+                                                "RenewalDate" => "Renewal Date",
+                                                "DateJoined" => "Date Joined",
+                                                "DiscountParticipant" => "Discount Participant",
+                                                "CancellationReason" => "Cancellation Reason",
+                                                "DiscountTitle" => "Discount Title",
+                                                "DiscountIsActive" => "Discount Active",
+                                                "DiscountStartDate" => "Discount Start Date",
+                                                "DiscountEndDate" => "Discount End Date",
+                                                "MemberCount" => "Member Count",
+                                                "RevenueTotal" => "Revenue Total",
+                                                "MetricName" => "Metric",
+                                                "PeriodLabel" => "Period",
+                                                "Year1" => "Year 1",
+                                                "Year2" => "Year 2",
+                                                "Year1Value" => "Year 1 Value",
+                                                "Year2Value" => "Year 2 Value",
+                                                "DifferenceValue" => "Difference",
+                                                _ => col
+                                            })
+                </th>
+                                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    @foreach (var col in Model.SelectedColumns)
+                    {
+                        <td>
+                            @switch (col)
+                            {
+                                case "BusinessName":
+                                    @row.BusinessName
+                                    break;
+                                case "ContactName":
+
+                                    @row.ContactName
+                                    break;
+                                case "Email":
+
+                                    @row.Email
+                                    break;
+                                case "Phone":
+
+                                    @row.Phone
+                                    break;
+                                case "City":
+
+                                    @row.City
+                                    break;
+                                case "Status":
+
+                                    @row.Status
+                                    break;
+                                case "MembershipType":
+
+                                    @row.MembershipType
+                                    break;
+                                case "Category":
+
+                                    @row.Category
+                                    break;
+                                case "SubCategory":
+
+                                    @row.SubCategory
+                                    break;
+                                case "AnnualFee":
+
+                                    @row.AnnualFee.ToString("C")
+                                    break;
+                                case "RenewalDate":
+
+                                    @(row.RenewalDate?.ToString("yyyy-MM-dd"))
+                                    break;
+                                case "DateJoined":
+
+                                    @(row.DateJoined?.ToString("yyyy-MM-dd"))
+                                    break;
+                                case "DiscountParticipant":
+
+                                    @(row.DiscountParticipant ? "Yes" : "No")
+                                    break;
+                                case "CancellationReason":
+
+                                    @row.CancellationReason
+                                    break;
+                                case "DiscountTitle":
+
+                                    @row.DiscountTitle
+                                    break;
+                                case "DiscountIsActive":
+
+                                    @(row.DiscountIsActive ? "Yes" : "No")
+                                    break;
+                                case "DiscountStartDate":
+
+                                    @(row.DiscountStartDate?.ToString("yyyy-MM-dd"))
+                                    break;
+                                case "DiscountEndDate":
+
+                                    @(row.DiscountEndDate?.ToString("yyyy-MM-dd"))
+                                    break;
+                                case "MemberCount":
+
+                                    @row.MemberCount
+                                    break;
+                                case "RevenueTotal":
+
+                                    @row.RevenueTotal.ToString("C")
+                                    break;
+                                case "MetricName":
+
+                                    @row.MetricName
+                                    break;
+                                case "PeriodLabel":
+
+                                    @row.PeriodLabel
+                                    break;
+                                case "Year1":
+
+                                    @row.Year1
+                                    break;
+                                case "Year2":
+
+                                    @row.Year2
+                                    break;
+                                case "Year1Value":
+
+                                    @row.Year1Value
+                                    break;
+                                case "Year2Value":
+
+                                    @row.Year2Value
+                                    break;
+                                case "DifferenceValue":
+
+                                    @row.DifferenceValue
+                                    break;
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</body>
+</html>
