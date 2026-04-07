@@ -378,7 +378,10 @@
                                 </a>
                             </li>
                         }
+<<<<<<< HEAD
 
+=======
+>>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                     </ul>
 
                     <div class="d-flex ms-auto">
@@ -415,23 +418,41 @@
                                             <li>
                                                 <a class="dropdown-item @(currentController == "RoleManagement" ? "active" : "")"
                                                    asp-controller="RoleManagement" asp-action="Index">
+<<<<<<< HEAD
                                                     <i class="fa-solid fa-user-shield me-2"></i>Role Management
+=======
+                                                    <i class="fa-solid fa-user-shield me-2"></i>
+                                                    Role Management
+>>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                                                 </a>
                                             </li>
+
                                             <li>
                                                 <a class="dropdown-item @(currentController == "MemberUserMap" ? "active" : "")"
                                                    asp-controller="MemberUserMap" asp-action="Index">
+<<<<<<< HEAD
                                                     <i class="fa-solid fa-link me-2"></i>Member User Map
+=======
+                                                    <i class="fa-solid fa-link me-2"></i>
+                                                    Member User Map
+>>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                                                 </a>
                                             </li>
+
                                             <li>
                                                 <a class="dropdown-item @(currentController == "Account" && currentAction == "StaffCreate" ? "active" : "")"
                                                    asp-controller="Account" asp-action="StaffCreate">
+<<<<<<< HEAD
                                                     <i class="fa-solid fa-user-plus me-2"></i>Create Staff Account
+=======
+                                                    <i class="fa-solid fa-user-plus me-2"></i>
+                                                    Create Staff Account
+>>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                                                 </a>
                                             </li>
                                         }
 
+<<<<<<< HEAD
                                         <li>
                                             <a class="dropdown-item @(currentController == "Account" && currentAction == "StaffProfile" ? "active" : "")"
                                                asp-controller="Account" asp-action="StaffProfile">
@@ -445,6 +466,24 @@
                                                 @Html.AntiForgeryToken()
                                                 <button type="submit" class="logout-inline-btn">
                                                     <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+=======
+                                        <li>
+                                            <a class="dropdown-item @(currentController == "Account" && currentAction == "StaffProfile" ? "active" : "")"
+                                               asp-controller="Account" asp-action="StaffProfile">
+                                                <i class="fa-solid fa-id-badge me-2"></i>
+                                                Edit My Profile
+                                            </a>
+                                        </li>
+
+                                        <li><hr class="dropdown-divider"></li>
+
+                                        <li>
+                                            <form asp-controller="Account" asp-action="StaffLogout" method="post" class="logout-inline-form">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="logout-inline-btn">
+                                                    <i class="fa-solid fa-right-from-bracket me-2"></i>
+                                                    Logout
+>>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                                                 </button>
                                             </form>
                                         </li>
@@ -543,10 +582,14 @@
                     <p id="feedbackSubtext" class="text-muted mb-0"></p>
                 </div>
                 <div class="modal-footer bg-light border-0 justify-content-center">
+<<<<<<< HEAD
                     <button type="button" class="btn btn-notl-blue px-5"
                             data-bs-dismiss="modal">
                         Acknowledged
                     </button>
+=======
+                    <button type="button" class="btn btn-notl-blue px-5" data-bs-dismiss="modal">Acknowledged</button>
+>>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                 </div>
             </div>
         </div>
@@ -571,6 +614,7 @@
             [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
               .forEach(el => new bootstrap.Tooltip(el));
         });
+<<<<<<< HEAD
 
         // Fade out before navigation to reduce jarring transitions
         document.addEventListener('click', function (e) {
@@ -584,6 +628,8 @@
             document.body.style.opacity = '0';
             setTimeout(() => { window.location.href = href; }, 160);
         });
+=======
+>>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
