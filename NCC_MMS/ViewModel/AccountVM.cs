@@ -42,7 +42,6 @@ namespace NCC_MMS.ViewModels
         [EmailAddress]
         public string Email { get; set; } = "";
 
-        // Inside MemberRegisterVM and ResetPasswordVM
 
         [Required]
         [StringLength(100, ErrorMessage = "The password must be at least {2} characters long, contain an uppercase letter, a digit, and a special character.", MinimumLength = 8)]

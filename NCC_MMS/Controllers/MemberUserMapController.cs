@@ -1,11 +1,17 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Humanizer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
 using NCC_MMS.Data;
 using NCC_MMS.Models;
 using NCC_MMS.ViewModels;
+using System.IO;
+using System.Reflection.Emit;
+using System.Security.Cryptography;
 
 namespace NCC_MMS.Controllers
 {
@@ -193,7 +199,40 @@ namespace NCC_MMS.Controllers
                 return RedirectToAction("Details", "Member", new { id = memberId });
             }
 
-            string tempPassword = $"Welcome@{DateTime.Now.Year}!{Guid.NewGuid().ToString().Substring(0, 4)}";
+            static string GenerateTemporaryPassword(int length = 16)
+            {
+                const string upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+                const string lower = "abcdefghijklmnopqrstuvwxyz";
+                const string digits = "0123456789";
+                const string special = "!@$?_-.";
+                var allChars = upper + lower + digits + special;
+
+                if (length < 8)
+                {
+                    length = 8;
+                }
+
+                var passwordChars = new char[length];
+                passwordChars[0] = upper[System.Security.Cryptography.RandomNumberGenerator.GetInt32(upper.Length)];
+                passwordChars[1] = lower[System.Security.Cryptography.RandomNumberGenerator.GetInt32(lower.Length)];
+                passwordChars[2] = digits[System.Security.Cryptography.RandomNumberGenerator.GetInt32(digits.Length)];
+                passwordChars[3] = special[System.Security.Cryptography.RandomNumberGenerator.GetInt32(special.Length)];
+
+                for (int i = 4; i < passwordChars.Length; i++)
+                {
+                    passwordChars[i] = allChars[System.Security.Cryptography.RandomNumberGenerator.GetInt32(allChars.Length)];
+                }
+
+                for (int i = passwordChars.Length - 1; i > 0; i--)
+                {
+                    int swapIndex = System.Security.Cryptography.RandomNumberGenerator.GetInt32(i + 1);
+                    (passwordChars[i], passwordChars[swapIndex]) = (passwordChars[swapIndex], passwordChars[i]);
+                }
+
+                return new string(passwordChars);
+            }
+
+            string tempPassword = GenerateTemporaryPassword();
 
             var newUser = new ApplicationUser
             {
@@ -219,8 +258,8 @@ namespace NCC_MMS.Controllers
                 _context.Update(member);
                 await _context.SaveChangesAsync();
 
-                // UPDATED: Demo-friendly message providing credentials immediately
-                TempData["Success"] = $"Account created! Login: {email} | Temp Password: {tempPassword} (Copy this now for the member).";
+
+                 TempData["Success"] = $"Account created successfully for {email}. Share access details with the member through a secure channel.";
             }
             else
             {
