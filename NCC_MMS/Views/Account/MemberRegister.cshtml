@@ -1,15 +1,15 @@
 ﻿@model NCC_MMS.ViewModels.MemberRegisterVM
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = "Member Register";
+    ViewData["Title"] = "Member Registration";
 }
 
 <div class="text-center mb-4">
     <div class="auth-icon-wrap mb-3 mx-auto">
         <i class="fa-solid fa-user-plus"></i>
     </div>
-    <h2 class="fw-bold text-notl-blue mb-1">Member Registration</h2>
-    <div class="text-muted">Create your Member App login</div>
+    <h2 class="fw-bold text-notl-blue mb-1">Create Member Account</h2>
+    <div class="text-muted small">Register to access Chamber member discounts</div>
 </div>
 
 {{-- Approval workflow banner --}}
@@ -34,10 +34,33 @@
 <form asp-action="MemberRegister" method="post" novalidate>
     @Html.AntiForgeryToken()
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3"></div>
-    }
+<div class="alert alert-info border-0 shadow-sm mb-4 py-3" style="background-color:#eef6fb;">
+    <div class="fw-bold mb-2 text-notl-blue">
+        <i class="fa-solid fa-circle-info me-1"></i> How registration works
+    </div>
+    <ol class="mb-0 small ps-3">
+        <li class="mb-1">Create your login below using your business email.</li>
+        <li class="mb-1">Chamber staff will link your account to your membership record.</li>
+        <li>Once linked, you can access discounts and member benefits.</li>
+    </ol>
+</div>
+
+<div class="alert alert-warning border-0 shadow-sm mb-4 py-2 small">
+    <i class="fa-solid fa-clock me-1"></i>
+    <strong>Staff approval required.</strong>
+    Your account will need to be linked by Chamber staff before full access is available.
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger py-2 mb-3 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div asp-validation-summary="All" class="mb-0"></div>
+    </div>
+}
+
+<form asp-action="MemberRegister" method="post" novalidate>
+    @Html.AntiForgeryToken()
 
     <div class="mb-3">
         <label asp-for="Email" class="form-label fw-bold"></label>
@@ -82,9 +105,9 @@
         </button>
     </div>
 
-    <div class="text-center small">
+    <div class="text-center small text-muted">
         Already have an account?
-        <a asp-action="MemberLogin">Login here</a>
+        <a asp-action="MemberLogin" class="text-notl-blue fw-semibold">Sign in here</a>
     </div>
 </form>
 

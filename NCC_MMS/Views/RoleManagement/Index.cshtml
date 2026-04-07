@@ -147,12 +147,18 @@
                                             <form asp-action="Index" method="post" class="d-inline">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="targetUserId" value="@user.UserId" />
-                                                <button type="submit"
-                                                        name="actionButton"
-                                                        value="ToggleActive"
-                                                        class="btn btn-sm @(user.IsActive ? "btn-outline-danger-notl" : "btn-outline-success")">
-                                                    @(user.IsActive ? "Deactivate" : "Activate")
-                                                </button>
+                                                @if (User.Identity?.Name != user.Email)
+                                                {
+                                                    <button type="submit" name="actionButton" value="ToggleActive" class="btn btn-sm @(user.IsActive ? "btn-outline-danger-notl" : "btn-outline-success")">
+                                                        @(user.IsActive ? "Deactivate" : "Activate")
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-secondary" disabled title="You cannot deactivate your own account">
+                                                        <i class="fa-solid fa-lock"></i> Current User
+                                                    </button>
+                                                }
                                             </form>
                                         </td>
                                     </tr>

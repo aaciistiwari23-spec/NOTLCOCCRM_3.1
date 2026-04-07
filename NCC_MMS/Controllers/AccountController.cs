@@ -47,7 +47,13 @@ namespace NCC_MMS.Controllers
                 return View(vm);
             }
 
-            var result = await _signInManager.PasswordSignInAsync(user, vm.Password, vm.RememberMe, false);
+            var result = await _signInManager.PasswordSignInAsync(user, vm.Password, vm.RememberMe, lockoutOnFailure: true);
+
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Account locked due to multiple failed attempts. Try again in 15 minutes.");
+                return View(vm);
+            }
 
             if (!result.Succeeded)
             {
@@ -86,7 +92,13 @@ namespace NCC_MMS.Controllers
                 return View(vm);
             }
 
-            var result = await _signInManager.PasswordSignInAsync(user, vm.Password, vm.RememberMe, false);
+            var result = await _signInManager.PasswordSignInAsync(user, vm.Password, vm.RememberMe, lockoutOnFailure: true);
+
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Account locked due to multiple failed attempts. Try again in 15 minutes.");
+                return View(vm);
+            }
 
             if (!result.Succeeded)
             {
