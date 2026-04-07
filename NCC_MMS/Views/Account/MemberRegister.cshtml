@@ -1,55 +1,140 @@
 ﻿@model NCC_MMS.ViewModels.MemberRegisterVM
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = "Member Register";
+    ViewData["Title"] = "Member Registration";
 }
 
 <div class="text-center mb-4">
     <div class="auth-icon-wrap mb-3 mx-auto">
         <i class="fa-solid fa-user-plus"></i>
     </div>
-    <h2 class="fw-bold text-notl-blue mb-1">Member Registration</h2>
-    <div class="text-muted">Create your Member App login</div>
+    <h2 class="fw-bold text-notl-blue mb-1">Create Member Account</h2>
+    <div class="text-muted small">Register to access Chamber member discounts</div>
 </div>
+
+
+<div class="alert alert-info border-0 shadow-sm mb-4 py-3" style="background-color:#eef6fb;">
+    <div class="fw-bold mb-2 text-notl-blue">
+        <i class="fa-solid fa-circle-info me-1"></i> How registration works
+    </div>
+    <ol class="mb-0 small ps-3">
+        <li class="mb-1">Create your login below using your business email.</li>
+        <li class="mb-1">Chamber staff will link your account to your membership record.</li>
+        <li>Once linked, you can access discounts and member benefits.</li>
+    </ol>
+</div>
+
+<div class="alert alert-warning border-0 shadow-sm mb-4 py-2 small">
+    <i class="fa-solid fa-clock me-1"></i>
+    <strong>Staff approval required.</strong>
+    Your account will need to be linked by Chamber staff before full access is available.
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger py-2 mb-3 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div asp-validation-summary="All" class="mb-0"></div>
+    </div>
+}
 
 <form asp-action="MemberRegister" method="post" novalidate>
     @Html.AntiForgeryToken()
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3"></div>
-    }
-
     <div class="mb-3">
-        <label asp-for="Email" class="form-label fw-bold"></label>
-        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email" />
-        <span asp-validation-for="Email" class="text-danger"></span>
+        <label asp-for="Email" class="form-label fw-semibold">Business Email Address</label>
+        <input asp-for="Email" class="form-control form-control-lg"
+               placeholder="you@yourbusiness.ca" autocomplete="email" />
+        <div class="form-text">Use the email associated with your Chamber membership.</div>
+        <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Password" class="form-label fw-bold"></label>
-        <input asp-for="Password" class="form-control form-control-lg" placeholder="Create a password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
+        <label asp-for="Password" class="form-label fw-semibold">Password</label>
+        <div class="input-group">
+            <input asp-for="Password" class="form-control form-control-lg"
+                   placeholder="Create a password"
+                   id="regPasswordInput"
+                   autocomplete="new-password" />
+            <button class="btn btn-outline-secondary" type="button"
+                    onclick="togglePassword('regPasswordInput', this)"
+                    tabindex="-1" aria-label="Show or hide password">
+                <i class="fa-solid fa-eye"></i>
+            </button>
+        </div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
+
+        {{-}}
+        <div class="mt-2 p-2 bg-light border rounded small">
+            <div class="fw-semibold mb-1 text-notl-blue">
+                <i class="fa-solid fa-lock me-1"></i> Password requirements:
+            </div>
+            <ul class="mb-0 ps-3">
+                <li id="req-length" class="text-muted">At least 6 characters</li>
+                <li id="req-lower" class="text-muted">At least one lowercase letter</li>
+                <li id="req-digit" class="text-muted">At least one number</li>
+                <li id="req-unique" class="text-muted">At least one unique character</li>
+            </ul>
+        </div>
     </div>
 
     <div class="mb-4">
-        <label asp-for="ConfirmPassword" class="form-label fw-bold"></label>
-        <input asp-for="ConfirmPassword" class="form-control form-control-lg" placeholder="Confirm your password" />
-        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        <label asp-for="ConfirmPassword" class="form-label fw-semibold">Confirm Password</label>
+        <div class="input-group">
+            <input asp-for="ConfirmPassword" class="form-control form-control-lg"
+                   placeholder="Re-enter your password"
+                   id="confirmPasswordInput"
+                   autocomplete="new-password" />
+            <button class="btn btn-outline-secondary" type="button"
+                    onclick="togglePassword('confirmPasswordInput', this)"
+                    tabindex="-1" aria-label="Show or hide confirm password">
+                <i class="fa-solid fa-eye"></i>
+            </button>
+        </div>
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
     </div>
 
     <div class="d-grid mb-3">
         <button type="submit" class="btn btn-notl-blue btn-lg">
-            <i class="fa-solid fa-circle-check me-2"></i>REGISTER
+            <i class="fa-solid fa-circle-check me-2"></i> Create Account
         </button>
     </div>
 
-    <div class="text-center small">
+    <div class="text-center small text-muted">
         Already have an account?
-        <a asp-action="MemberLogin">Login here</a>
+        <a asp-action="MemberLogin" class="text-notl-blue fw-semibold">Sign in here</a>
     </div>
 </form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = isHidden
+                ? '<i class="fa-solid fa-eye-slash"></i>'
+                : '<i class="fa-solid fa-eye"></i>';
+        }
+
+        // Live password requirement checker
+        document.getElementById('regPasswordInput').addEventListener('input', function () {
+            const val = this.value;
+            setReq('req-length', val.length >= 6);
+            setReq('req-lower', /[a-z]/.test(val));
+            setReq('req-digit', /[0-9]/.test(val));
+            setReq('req-unique', new Set(val).size >= 1);
+        });
+
+        function setReq(id, met) {
+            const el = document.getElementById(id);
+            if (met) {
+                el.className = 'text-success';
+                el.innerHTML = '<i class="fa-solid fa-check me-1"></i>' + el.innerText.replace(/^.{2}/, '');
+            } else {
+                el.className = 'text-muted';
+            }
+        }
+    </script>
 }

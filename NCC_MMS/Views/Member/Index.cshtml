@@ -14,62 +14,77 @@
     }
 }
 
+
 <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
     <h1 class="page-title m-0">Chamber Members</h1>
 
-    <div class="d-flex gap-2 align-items-center flex-wrap">
-        <div class="dropdown">
-            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fa-solid fa-file-excel me-1"></i> Export Reports
-            </button>
-            <ul class="dropdown-menu shadow" aria-labelledby="exportDropdown">
-                <li>
-                    <a class="dropdown-item fw-bold"
-                       asp-action="DownloadCsv"
-                       asp-route-SearchString="@ViewData["SearchString"]"
-                       asp-route-statusID="@Context.Request.Query["statusID"]"
-                       asp-route-city="@Context.Request.Query["city"]"
-                       asp-route-categoryID="@Context.Request.Query["categoryID"]"
-                       asp-route-subCategoryID="@Context.Request.Query["subCategoryID"]"
-                       asp-route-renewalFrom="@Context.Request.Query["renewalFrom"]"
-                       asp-route-renewalTo="@Context.Request.Query["renewalTo"]">
-                        <i class="fa-solid fa-users me-2 text-primary"></i> Current Result
-                    </a>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-                <li><div class="dropdown-header fw-bold">Upcoming Renewals</div></li>
-                <li>
-                    <a class="dropdown-item" asp-action="DownloadRenewalReport" asp-route-days="30">
-                        <i class="fa-solid fa-clock me-2 text-warning"></i> 30-Day Outreach
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item" asp-action="DownloadRenewalReport" asp-route-days="60">
-                        <i class="fa-solid fa-calendar-days me-2 text-info"></i> 60-Day Outreach
-                    </a>
-                </li>
-                <li>
-                    <a class="dropdown-item" asp-action="DownloadRenewalReport" asp-route-days="90">
-                        <i class="fa-solid fa-calendar-week me-2 text-primary"></i> 90-Day Outreach
-                    </a>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-                <li>
-                    <a class="dropdown-item text-danger" asp-action="DownloadCancelledReport">
-                        <i class="fa-solid fa-user-xmark me-2"></i> Cancelled Members Report
-                    </a>
-                </li>
-            </ul>
-        </div>
+    
 
-        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#csvUploadModal">
-            <i class="fa-solid fa-upload me-1"></i> Upload CSV
-        </button>
+        @{
+            bool canEdit = User.IsInRole("Admin") || User.IsInRole("Sales") || User.IsInRole("Manager");
+            bool canExport = User.IsInRole("Admin") || User.IsInRole("Finance") || User.IsInRole("Sales") || User.IsInRole("Manager");
+        }
 
-        <a asp-action="Create" asp-route-returnURL="@currentUrl" class="btn btn-notl-blue">
-            <i class="fa-solid fa-plus me-1"></i> Create Member
-        </a>
-    </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+
+            @if (canExport)
+            {
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa-solid fa-file-excel me-1"></i> Export Reports
+                    </button>
+                    <ul class="dropdown-menu shadow" aria-labelledby="exportDropdown">
+                        <li>
+                            <a class="dropdown-item fw-bold"
+                               asp-action="DownloadCsv"
+                               asp-route-SearchString="@ViewData["SearchString"]"
+                               asp-route-statusID="@Context.Request.Query["statusID"]"
+                               asp-route-city="@Context.Request.Query["city"]"
+                               asp-route-categoryID="@Context.Request.Query["categoryID"]"
+                               asp-route-subCategoryID="@Context.Request.Query["subCategoryID"]"
+                               asp-route-renewalFrom="@Context.Request.Query["renewalFrom"]"
+                               asp-route-renewalTo="@Context.Request.Query["renewalTo"]">
+                                <i class="fa-solid fa-users me-2 text-primary"></i> Current Result
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><div class="dropdown-header fw-bold">Upcoming Renewals</div></li>
+                        <li>
+                            <a class="dropdown-item" asp-action="DownloadRenewalReport" asp-route-days="30">
+                                <i class="fa-solid fa-clock me-2 text-warning"></i> 30-Day Outreach
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" asp-action="DownloadRenewalReport" asp-route-days="60">
+                                <i class="fa-solid fa-calendar-days me-2 text-info"></i> 60-Day Outreach
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" asp-action="DownloadRenewalReport" asp-route-days="90">
+                                <i class="fa-solid fa-calendar-week me-2 text-primary"></i> 90-Day Outreach
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" asp-action="DownloadCancelledReport">
+                                <i class="fa-solid fa-user-xmark me-2"></i> Cancelled Members Report
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#csvUploadModal">
+                    <i class="fa-solid fa-upload me-1"></i> Upload CSV
+                </button>
+            }
+
+            @if (canEdit)
+            {
+                <a asp-action="Create" asp-route-returnURL="@currentUrl" class="btn btn-notl-blue">
+                    <i class="fa-solid fa-plus me-1"></i> Create Member
+                </a>
+            }
+    
 </div>
 
 <form asp-action="Index" method="get">
@@ -248,22 +263,38 @@
                                             <a asp-action="Details" asp-route-id="@item.ID" asp-route-returnURL="@currentUrl" class="btn btn-sm btn-outline-notl" data-bs-toggle="tooltip" title="Details">
                                                 <i class="fa-solid fa-circle-info"></i>
                                             </a>
-                                            <a asp-action="Edit" asp-route-id="@item.ID" asp-route-returnURL="@currentUrl" class="btn btn-sm btn-outline-notl" data-bs-toggle="tooltip" title="Edit">
-                                                <i class="fa-solid fa-pen-to-square"></i>
-                                            </a>
+                                          
 
-                                            @if (canArchive)
-                                            {
-                                                <a asp-action="Archive" asp-route-id="@item.ID" asp-route-returnURL="@currentUrl" class="btn btn-sm btn-outline-danger-notl" data-bs-toggle="tooltip" title="Archive">
-                                                    <i class="fa-solid fa-box-archive"></i>
-                                                </a>
-                                            }
-                                            else
-                                            {
-                                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled data-bs-toggle="tooltip" title="Only expired or cancelled members can be archived">
-                                                    <i class="fa-solid fa-box-archive"></i>
-                                                </button>
-                                            }
+                                                @if (canEdit)
+                                                {
+                                                    <a asp-action="Edit" asp-route-id="@item.ID"
+                                                       asp-route-returnURL="@currentUrl"
+                                                       class="btn btn-sm btn-outline-notl"
+                                                       data-bs-toggle="tooltip" title="Edit">
+                                                        <i class="fa-solid fa-pen-to-square"></i>
+                                                    </a>
+                                                }
+
+                                                @if (User.IsInRole("Admin") || User.IsInRole("Finance"))
+                                                {
+                                                    @if (canArchive)
+                                                    {
+                                                        <a asp-action="Archive" asp-route-id="@item.ID"
+                                                           asp-route-returnURL="@currentUrl"
+                                                           class="btn btn-sm btn-outline-danger-notl"
+                                                           data-bs-toggle="tooltip" title="Archive">
+                                                            <i class="fa-solid fa-box-archive"></i>
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                                disabled data-bs-toggle="tooltip"
+                                                                title="Only expired or cancelled members can be archived">
+                                                            <i class="fa-solid fa-box-archive"></i>
+                                                        </button>
+                                                    }
+                                                }
                                         </div>
                                     </td>
                                 </tr>
