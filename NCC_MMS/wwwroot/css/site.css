@@ -1,4 +1,3 @@
-/* --- 1. CORE VARIABLES (Industrial Palette) --- */
 :root {
     --notl-blue: #253A63;
     --notl-grey: #6A727D;
@@ -7,17 +6,35 @@
     --notl-night: #282828;
 }
 
-html, body {
+html {
+    overflow-y: scroll;
     overflow-x: hidden;
+    overscroll-behavior-y: none;
+    scroll-behavior: smooth;
+    min-height: 100vh;
 }
 
-/* --- 2. TYPOGRAPHY & UTILS --- */
+body {
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+.page-table-wrap {
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .text-notl-blue {
-    color: var(--notl-blue) !important;
+    color: #253A63 !important;
 }
 
 .text-notl-red {
     color: var(--notl-red) !important;
+}
+
+.text-notl-night {
+    color: #282828 !important;
 }
 
 .page-title {
@@ -26,7 +43,6 @@ html, body {
     letter-spacing: 0.2px;
 }
 
-/* --- 3. INDUSTRIAL TABLE PANEL --- */
 .industrial-panel {
     border: 1px solid var(--notl-grey);
     box-shadow: 0 4px 0 rgba(0,0,0,0.1);
@@ -35,7 +51,6 @@ html, body {
     overflow: hidden;
 }
 
-    /* Ensure table headers are visible and high contrast */
     .industrial-panel th {
         border-bottom: 2px solid var(--notl-sky);
         vertical-align: middle;
@@ -48,12 +63,7 @@ html, body {
         border-bottom: 1px solid #e9ecef;
     }
 
-.page-table-wrap {
-    max-height: 560px;
-    overflow-x: auto;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-}
+
 
     .page-table-wrap thead th {
         position: sticky;
@@ -62,8 +72,6 @@ html, body {
         background: #f8f9fa;
     }
 
-/* --- 4. STATUS CHIPS (Fixes Contrast Errors) --- */
-/* These specific hex codes pass WCAG AA/AAA on light backgrounds */
 .status-chip {
     display: inline-block;
     width: 110px;
@@ -113,15 +121,21 @@ html, body {
     border-color: #dee2e6;
 }
 
-/* --- 5. ACTION BUTTONS (Fixes Vertical Stacking) --- */
-/* This forces the buttons to sit in a row */
 .action-group {
     display: flex;
     gap: 6px;
     justify-content: flex-end;
 }
 
-/* Standard Brand Button */
+.btn {
+    min-height: 38px;
+    min-width: 38px;
+}
+
+.btn-sm {
+    min-height: 32px;
+}
+
 .btn-notl-blue {
     background-color: var(--notl-blue);
     border-color: var(--notl-blue);
@@ -138,8 +152,6 @@ html, body {
         color: #fff;
     }
 
-/* Outline Buttons (Edit/Details) */
-/* --- Industrial Outline (Standard Actions) --- */
 .btn-outline-secondary,
 .btn-outline-notl {
     border: 2px solid #282828 !important;
@@ -156,7 +168,6 @@ html, body {
         color: #ffffff !important;
     }
 
-/* Danger Button (Delete) */
 .btn-outline-danger-notl {
     border: 2px solid var(--notl-red) !important;
     color: var(--notl-red) !important;
@@ -170,16 +181,50 @@ html, body {
         color: #ffffff !important;
     }
 
-/* --- 6. CUSTOM INDUSTRIAL MODALS --- */
+.form-control,
+.form-select {
+    min-height: 42px;
+    font-size: 1rem;
+}
 
-/* Harder edges and brand-consistent shadow */
+    .form-control::placeholder {
+        color: #282828 !important;
+        opacity: 0.75;
+    }
+
+.table td,
+.table th {
+    font-size: 0.92rem;
+    vertical-align: middle;
+}
+
+.card {
+    margin-bottom: 0;
+}
+
+.navbar-custom {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.navbar-nav .nav-link {
+    color: #253A63 !important;
+    font-weight: 700;
+}
+
+    .navbar-nav .nav-link:hover,
+    .navbar-nav .nav-link.active {
+        color: #282828 !important;
+        border-bottom: 3px solid #A70303;
+    }
+
 .modal-content {
     border-radius: 4px;
     border: 2px solid var(--notl-blue);
     box-shadow: 8px 8px 0 rgba(0,0,0,0.15);
 }
 
-/* Header styling using Brand Blue */
 .modal-header {
     background-color: var(--notl-blue);
     color: white;
@@ -187,7 +232,6 @@ html, body {
     border-radius: 0;
 }
 
-/* Ensure the 'X' close button is white and high contrast */
 .btn-close {
     filter: invert(1) grayscale(100%) brightness(200%);
 }
@@ -198,7 +242,11 @@ html, body {
     letter-spacing: 1px;
 }
 
-/* Body and Input styling */
+h2.modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
 .modal-body {
     background-color: #ffffff;
     padding: 2rem;
@@ -224,20 +272,17 @@ html, body {
             background-color: #f8f9fa;
         }
 
-/* Footer styling */
 .modal-footer {
     border-top: 1px solid var(--notl-sky);
     background-color: #f8f9fa;
     padding: 1rem;
 }
 
-/* Success/Restore variation for the header */
 .modal-header-restore {
     background-color: #157347 !important;
     border-bottom: 4px solid #a3cfbb !important;
 }
 
-/* Tooltip Styling (Matches Industrial Look) */
 .tooltip-inner {
     background-color: var(--notl-night);
     border-radius: 2px;
@@ -246,7 +291,6 @@ html, body {
     border: 1px solid var(--notl-grey);
 }
 
-/* --- EXTRA MODAL POLISH --- */
 #feedbackModal .modal-body {
     border-left: 10px solid var(--notl-sky);
     margin: 10px;
@@ -263,7 +307,6 @@ html, body {
         transform: translate(2px, 2px);
     }
 
-/* --- CUSTOM INDUSTRIAL TOASTS --- */
 .toast-container {
     pointer-events: none;
 }
@@ -294,13 +337,11 @@ html, body {
         letter-spacing: 0.5px;
     }
 
-/* Success Toast Header (Green) */
 .toast-header-success {
     background-color: #0f5132 !important;
     border-bottom: 4px solid #a3cfbb !important;
 }
 
-/* Error Toast Header (Red) */
 .toast-header-error {
     background-color: var(--notl-red) !important;
     border-bottom: 4px solid #ff0000 !important;
@@ -312,7 +353,6 @@ html, body {
     font-weight: 600;
 }
 
-/* Custom Industrial Spinner */
 .spinner-border-sm {
     border-width: 0.2em;
     color: var(--notl-sky);
@@ -323,33 +363,85 @@ html, body {
     font-style: italic;
 }
 
-h2.modal-title {
-    font-size: 1.25rem;
-    font-weight: 800;
-}
-
-/* Using Charcoal Night (#282828) ensures WCAG AAA compliance on light backgrounds */
-.text-notl-night {
-    color: #282828 !important;
-}
-
-/* Alternatively, use Deep Sea Blue (#253A63) for an industrial look */
-.text-notl-blue {
-    color: #253A63 !important;
-}
-
-.navbar-nav .nav-link {
-    color: #253A63 !important;
-    font-weight: 700;
-}
-
-    .navbar-nav .nav-link:hover,
-    .navbar-nav .nav-link.active {
-        color: #282828 !important;
-        border-bottom: 3px solid #A70303;
+@media (max-width: 991.98px) {
+    .navbar-custom .navbar-collapse {
+        padding: 0.75rem 1rem 1rem;
     }
 
-.form-control::placeholder {
-    color: #282828 !important;
-    opacity: 0.75;
+    .navbar-custom .navbar-nav {
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .navbar-custom .nav-item {
+        width: 100%;
+    }
+
+    .navbar-custom .navbar-nav .nav-link {
+        padding: 0.8rem 0.75rem;
+        white-space: normal;
+        border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .navbar-action-wrap {
+        width: 100%;
+        justify-content: flex-end;
+        margin-top: 0.75rem;
+    }
+
+    .page-table-wrap {
+        max-height: none;
+    }
+
+    .industrial-panel {
+        border-radius: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .container {
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+    }
+
+    .page-title {
+        font-size: 1.3rem;
+    }
+
+    .display-6 {
+        font-size: 1.8rem;
+    }
+
+    .btn-notl-blue,
+    .btn-outline-secondary,
+    .btn-outline-notl,
+    .btn-outline-danger-notl {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.75rem;
+    }
+
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+
+    .notl-toast {
+        min-width: unset;
+        width: calc(100vw - 2rem);
+    }
+
+    .toast-container {
+        width: 100%;
+        padding: 0.75rem !important;
+    }
+}
+
+@media (max-width: 400px) {
+    .action-group {
+        flex-wrap: wrap;
+    }
+
+    .status-chip {
+        width: auto;
+        font-size: 0.72rem;
+    }
 }

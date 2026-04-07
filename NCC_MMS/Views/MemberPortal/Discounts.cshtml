@@ -5,18 +5,17 @@
 }
 
 <div class="mb-3">
-    <h2 class="h4 fw-bold mb-1">Discounts</h2>
-    <div class="small text-muted">Find member offers by business, category, promo code, and date.</div>
+    <h2 class="h4 fw-bold mb-1">Member Discounts</h2>
+    <div class="small text-muted">Exclusive offers available to Chamber members.</div>
 </div>
 
 <div class="member-portal-card card mb-3">
-    <div class="card-body">
+    <div class="card-body p-3">
         <button class="btn btn-outline-secondary w-100 d-flex justify-content-between align-items-center"
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#discountFilterCollapse"
-                aria-expanded="false"
-                aria-controls="discountFilterCollapse">
+                aria-expanded="false">
             <span><i class="fa-solid fa-filter me-2"></i>Search & Filters</span>
             <i class="fa-solid fa-chevron-down"></i>
         </button>
@@ -24,52 +23,47 @@
         <div class="collapse mt-3" id="discountFilterCollapse">
             <form method="get" asp-action="Discounts">
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Search</label>
-                    <input name="searchString" value="@Model.SearchString" class="form-control" placeholder="Search business, offer title, description" />
+                    <label class="form-label fw-semibold small">Search</label>
+                    <input name="searchString" value="@Model.SearchString"
+                           class="form-control" placeholder="Business, offer title, description" />
                 </div>
-
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Category</label>
+                    <label class="form-label fw-semibold small">Category</label>
                     <select name="categoryID" asp-items="Model.CategoryList" class="form-select">
                         <option value="">All Categories</option>
                     </select>
                 </div>
-
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Business</label>
+                    <label class="form-label fw-semibold small">Business</label>
                     <select name="businessMemberID" asp-items="Model.BusinessList" class="form-select">
                         <option value="">All Businesses</option>
                     </select>
                 </div>
-
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Promo Code</label>
-                    <input name="promoCode" value="@Model.PromoCode" class="form-control" placeholder="Search promo code" />
+                    <label class="form-label fw-semibold small">Promo Code</label>
+                    <input name="promoCode" value="@Model.PromoCode"
+                           class="form-control" placeholder="Search promo code" />
                 </div>
-
-                <div class="row g-3 mb-3">
+                <div class="row g-2 mb-3">
                     <div class="col-6">
-                        <label class="form-label fw-bold">Start Date From</label>
-                        <input name="startDateFrom" type="date" value="@(Model.StartDateFrom?.ToString("yyyy-MM-dd"))" class="form-control" />
+                        <label class="form-label fw-semibold small">Start From</label>
+                        <input name="startDateFrom" type="date"
+                               value="@(Model.StartDateFrom?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-bold">Start Date To</label>
-                        <input name="startDateTo" type="date" value="@(Model.StartDateTo?.ToString("yyyy-MM-dd"))" class="form-control" />
+                        <label class="form-label fw-semibold small">Start To</label>
+                        <input name="startDateTo" type="date"
+                               value="@(Model.StartDateTo?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
                     </div>
                 </div>
-
-                <div class="form-check mb-3">
-                    <input name="includeInactive" value="true" class="form-check-input" type="checkbox" @(Model.IncludeInactive ? "checked" : null) />
-                    <label class="form-check-label fw-semibold">Include inactive offers</label>
-                </div>
-
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn member-portal-btn-primary">
                         <i class="fa-solid fa-magnifying-glass me-1"></i> Apply Filters
                     </button>
-
                     <a asp-action="Discounts" class="btn btn-outline-secondary">
-                        <i class="fa-solid fa-xmark me-1"></i> Clear Filters
+                        <i class="fa-solid fa-xmark me-1"></i> Clear
                     </a>
                 </div>
             </form>
@@ -77,54 +71,76 @@
     </div>
 </div>
 
-<div class="small text-muted mb-3">Results: @Model.ResultCount</div>
+<div class="small text-muted mb-3">
+    <i class="fa-solid fa-tag me-1"></i>
+    @Model.Discounts.Count(d => d.IsActive) active offer@(Model.Discounts.Count(d => d.IsActive) == 1 ? "" : "s") available
+</div>
 
-@if (!Model.Discounts.Any())
+@if (!Model.Discounts.Any(d => d.IsActive))
 {
     <div class="member-portal-card card">
-        <div class="card-body text-muted">
-            No discounts matched your filters.
+        <div class="card-body text-center py-4 text-muted">
+            <i class="fa-solid fa-tags mb-2" style="font-size:2rem; opacity:0.3;"></i>
+            <div class="fw-semibold">No active discounts found</div>
+            <div class="small">Try adjusting your filters.</div>
         </div>
     </div>
 }
 else
 {
     <div class="d-grid gap-3">
-        @foreach (var item in Model.Discounts)
+        @foreach (var item in Model.Discounts.Where(d => d.IsActive))
         {
-            <div class="member-portal-card card">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start mb-1">
-                        <div class="small text-muted">@item.BusinessName</div>
-                        <span class="badge @(item.IsActive ? "bg-success" : "bg-secondary")">
-                            @(item.IsActive ? "Active" : "Inactive")
-                        </span>
+            <div class="member-portal-card card border-0 shadow-sm">
+                <div class="card-body p-3">
+
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="small fw-semibold text-notl-blue">@item.BusinessName</div>
+                        <span class="badge bg-success px-2 py-1 small">Active</span>
                     </div>
 
-                    <div class="fw-bold mb-1">@item.Title</div>
-                    <div class="small text-muted mb-2">@item.CategoryNames</div>
-                    <div class="mb-2">@item.Description</div>
+                    <div class="fw-bold mb-1" style="font-size:1rem;">@item.Title</div>
 
-                    @if (!string.IsNullOrWhiteSpace(item.PromoCode))
+                    @if (!string.IsNullOrWhiteSpace(item.CategoryNames))
                     {
-                        <div class="small mb-2">
-                            <strong>Promo Code:</strong> @item.PromoCode
+                        <div class="small text-muted mb-2">
+                            <i class="fa-solid fa-tag me-1"></i>@item.CategoryNames
                         </div>
                     }
 
-                    <div class="small text-muted mb-3">
-                        @item.StartDate.ToString("yyyy-MM-dd")
+                    <div class="small text-muted mb-3" style="line-height:1.5;">
+                        @item.Description
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(item.PromoCode))
+                    {
+                        <div class="mb-3 p-2 rounded text-center fw-bold"
+                             style="background:#f0f8f0; border:1px dashed #28a745; letter-spacing:1px; font-size:1rem;">
+                            <i class="fa-solid fa-ticket me-1 text-success"></i>
+                            @item.PromoCode
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center small text-muted mb-3">
+                        <span>
+                            <i class="fa-regular fa-calendar me-1"></i>
+                            From @item.StartDate.ToString("MMM dd, yyyy")
+                        </span>
                         @if (item.EndDate.HasValue)
                         {
-                            <text> to @item.EndDate.Value.ToString("yyyy-MM-dd")</text>
+                            <span>Expires @item.EndDate.Value.ToString("MMM dd, yyyy")</span>
+                        }
+                        else
+                        {
+                            <span>No expiry</span>
                         }
                     </div>
 
                     <div class="d-grid">
                         <a asp-action="DiscountDetails"
                            asp-route-id="@item.DiscountID"
-                           class="btn btn-outline-secondary">
-                            View Details
+                           class="btn member-portal-btn-primary">
+                            View & Redeem
                         </a>
                     </div>
                 </div>

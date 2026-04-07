@@ -31,47 +31,50 @@
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="card shadow-sm border-0 h-100">
-            <div class="card-body position-relative">
+            <div class="card-body position-relative" style="min-height: 100px;">
                 <a asp-action="ExportRevenueSummaryCsv"
                    class="btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-2"
-                   data-bs-toggle="tooltip"
-                   title="Export CSV">
+                   data-bs-toggle="tooltip" title="Export CSV">
                     <i class="fa-solid fa-file-csv"></i>
                 </a>
-                <div class="text-muted small text-uppercase fw-bold">Revenue This Year</div>
-                <div class="display-6 fw-bold text-notl-blue">@Model.RevenueThisYear.ToString("C")</div>
+                <div class="text-muted small fw-semibold mb-1">Revenue This Year</div>
+                <div class="fw-bold text-notl-blue" style="font-size:1.8rem;">
+                    @Model.RevenueThisYear.ToString("C")
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="card shadow-sm border-0 h-100 border-start border-4 border-success">
-            <div class="card-body position-relative">
+            <div class="card-body position-relative" style="min-height: 100px;">
                 <a asp-action="ExportActiveRevenueCsv"
                    class="btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-2"
-                   data-bs-toggle="tooltip"
-                   title="Export CSV">
+                   data-bs-toggle="tooltip" title="Export CSV">
                     <i class="fa-solid fa-file-csv"></i>
                 </a>
-                <div class="text-muted small text-uppercase fw-bold">Active Member Revenue</div>
-                <div class="display-6 fw-bold text-success">@Model.ActiveRevenueThisYear.ToString("C")</div>
+                <div class="text-muted small fw-semibold mb-1">Active Member Revenue</div>
+                <div class="fw-bold text-success" style="font-size:1.8rem;">
+                    @Model.ActiveRevenueThisYear.ToString("C")
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="card shadow-sm border-0 h-100" style="border-left: 4px solid #fdba74;">
-            <div class="card-body position-relative">
+            <div class="card-body position-relative" style="min-height: 100px;">
                 <a asp-action="ExportCancelledRevenueCsv"
                    class="btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-2"
-                   data-bs-toggle="tooltip"
-                   title="Export CSV">
+                   data-bs-toggle="tooltip" title="Export CSV">
                     <i class="fa-solid fa-file-csv"></i>
                 </a>
-                <div class="text-muted small text-uppercase fw-bold">Cancelled Member Revenue</div>
-                <div class="display-6 fw-bold" style="color:#c2410c;">@Model.CancelledRevenueThisYear.ToString("C")</div>
+                <div class="text-muted small fw-semibold mb-1">Cancelled Member Revenue</div>
+                <div class="fw-bold" style="font-size:1.8rem; color:#c2410c;">
+                    @Model.CancelledRevenueThisYear.ToString("C")
+                </div>
             </div>
         </div>
     </div>

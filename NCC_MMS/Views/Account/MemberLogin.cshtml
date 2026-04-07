@@ -68,20 +68,15 @@
         </button>
     </div>
 
-    <div class="text-center small text-muted">
-        Don't have an account?
-        <a asp-action="MemberRegister" class="text-notl-blue fw-semibold">Register here</a>
-    </div>
-
     <div class="d-grid mb-3">
         <button type="button" class="btn btn-outline-secondary btn-sm" id="quickFillMember">
             <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Demo: Fill Member Credentials
         </button>
     </div>
 
-    <div class="text-center small">
-        Need an account?
-        <a asp-action="MemberRegister">Register here</a>
+    <div class="text-center small text-muted">
+        Don't have an account?
+        <a asp-action="MemberRegister" class="text-notl-blue fw-semibold">Register here</a>
     </div>
 </form>
 
@@ -111,9 +106,9 @@
         });
 
         document.getElementById('quickFillMember')?.addEventListener('click', function () {
-            document.getElementById('memberEmail').value = 'member.demo@notlchamber.ca';
-            document.getElementById('memberPassword').value = 'MemberDemo2026!';
-            this.innerHTML = '<i class="fa-solid fa-check me-1"></i> Credentials filled — click Login';
+            document.getElementById('memberEmail').value = 'demo.member@notlcc.local';
+            document.getElementById('memberPassword').value = 'Pa55w@rd';
+            this.innerHTML = '<i class="fa-solid fa-check me-1"></i> Credentials filled — click Sign In';
             this.classList.replace('btn-outline-secondary', 'btn-outline-success');
         });
     </script>
