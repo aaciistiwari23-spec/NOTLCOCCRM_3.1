@@ -9,47 +9,78 @@
         <i class="fa-solid fa-building-shield"></i>
     </div>
     <h2 class="fw-bold text-notl-blue mb-1">Staff Login</h2>
-    <div class="text-muted">Access the Chamber CRM securely</div>
+    <div class="text-muted small">Access the Chamber management system</div>
 </div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger py-2 mb-3 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div asp-validation-summary="All" class="mb-0"></div>
+    </div>
+}
 
 <form asp-action="StaffLogin" method="post" novalidate>
     @Html.AntiForgeryToken()
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3"></div>
-    }
-
     <div class="mb-3">
-        <label asp-for="Email" class="form-label fw-bold"></label>
-        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter staff email" />
-        <span asp-validation-for="Email" class="text-danger"></span>
+        <label asp-for="Email" class="form-label fw-semibold">Staff Email Address</label>
+        <input asp-for="Email" class="form-control form-control-lg"
+               placeholder="staff@notlchamber.ca" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Password" class="form-label fw-bold"></label>
-        <input asp-for="Password" class="form-control form-control-lg" placeholder="Enter password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
+        <label asp-for="Password" class="form-label fw-semibold">Password</label>
+        <div class="input-group">
+            <input asp-for="Password" class="form-control form-control-lg"
+                   placeholder="Enter your password" autocomplete="current-password"
+                   id="staffPasswordInput" />
+            <button class="btn btn-outline-secondary" type="button"
+                    onclick="togglePassword('staffPasswordInput', this)"
+                    tabindex="-1" aria-label="Show or hide password">
+                <i class="fa-solid fa-eye"></i>
+            </button>
+        </div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div class="form-check">
             <input asp-for="RememberMe" class="form-check-input" />
-            <label asp-for="RememberMe" class="form-check-label"></label>
+            <label asp-for="RememberMe" class="form-check-label small">Keep me signed in</label>
         </div>
-
-        <a asp-action="ForgotPassword" asp-route-userType="staff" class="small text-decoration-none">
+        <a asp-action="ForgotPassword" asp-route-userType="staff"
+           class="small text-decoration-none text-notl-blue">
             Forgot password?
         </a>
     </div>
 
-    <div class="d-grid">
+    <div class="d-grid mb-3">
         <button type="submit" class="btn btn-notl-blue btn-lg">
-            <i class="fa-solid fa-right-to-bracket me-2"></i>LOGIN
+            <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In
         </button>
+    </div>
+
+    <hr class="my-3" />
+
+    <div class="text-center small text-muted">
+        <i class="fa-solid fa-id-card-clip me-1"></i>
+        Are you a Chamber member?
+        <a asp-action="MemberLogin" class="text-notl-blue">Member login</a>
     </div>
 </form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = isHidden
+                ? '<i class="fa-solid fa-eye-slash"></i>'
+                : '<i class="fa-solid fa-eye"></i>';
+        }
+    </script>
 }

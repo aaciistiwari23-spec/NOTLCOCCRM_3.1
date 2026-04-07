@@ -14,6 +14,11 @@
     }
 
     bool activeChecked = (ViewData["activeOnly"] as bool?) ?? false;
+
+
+}
+@{
+    bool canManageDiscount = User.IsInRole("Admin") || User.IsInRole("Sales") || User.IsInRole("Manager");
 }
 
 <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
@@ -59,9 +64,12 @@
             </ul>
         </div>
 
-        <a asp-action="Create" class="btn btn-notl-blue">
-            <i class="fa-solid fa-plus me-1"></i> Create Offer
-        </a>
+        @if (canManageDiscount)
+        {
+            <a asp-action="Create" class="btn btn-notl-blue">
+                <i class="fa-solid fa-plus me-1"></i> Create Offer
+            </a>
+        }
     </div>
 </div>
 
@@ -215,24 +223,24 @@
                                         <div class="action-group d-inline-flex gap-2 justify-content-end flex-wrap">
                                             <a asp-action="Details" asp-route-id="@d.ID"
                                                class="btn btn-sm btn-outline-notl"
-                                               data-bs-toggle="tooltip" title="Details"
-                                               aria-label="Details for @d.Title">
+                                               data-bs-toggle="tooltip" title="Details">
                                                 <i class="fa-solid fa-circle-info"></i>
                                             </a>
 
-                                            <a asp-action="Edit" asp-route-id="@d.ID"
-                                               class="btn btn-sm btn-outline-notl"
-                                               data-bs-toggle="tooltip" title="Edit"
-                                               aria-label="Edit @d.Title">
-                                                <i class="fa-solid fa-pen-to-square"></i>
-                                            </a>
+                                            @if (canManageDiscount)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@d.ID"
+                                                   class="btn btn-sm btn-outline-notl"
+                                                   data-bs-toggle="tooltip" title="Edit">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                </a>
 
-                                            <a asp-action="Delete" asp-route-id="@d.ID"
-                                               class="btn btn-sm btn-outline-danger-notl"
-                                               data-bs-toggle="tooltip" title="Delete"
-                                               aria-label="Delete @d.Title">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </a>
+                                                <a asp-action="Delete" asp-route-id="@d.ID"
+                                                   class="btn btn-sm btn-outline-danger-notl"
+                                                   data-bs-toggle="tooltip" title="Delete">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </a>
+                                            }
                                         </div>
                                     </td>
                                 </tr>
