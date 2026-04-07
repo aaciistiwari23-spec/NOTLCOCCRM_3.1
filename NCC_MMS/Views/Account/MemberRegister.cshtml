@@ -12,6 +12,25 @@
     <div class="text-muted">Create your Member App login</div>
 </div>
 
+{{-- Approval workflow banner --}}
+<div class="alert border-0 mb-4 py-3 px-3 rounded-3"
+     style="background:#fff8e1; border-left: 4px solid #f59e0b !important;">
+    <div class="d-flex gap-2 align-items-start">
+        <i class="fa-solid fa-triangle-exclamation text-warning mt-1 flex-shrink-0"></i>
+        <div class="small">
+            <strong>How registration works:</strong>
+            <ol class="mb-0 mt-1 ps-3">
+                <li>Create your login account below.</li>
+                <li>Chamber staff will <strong>link your account</strong> to your membership record.</li>
+                <li>Once linked, you'll have full access to the Member App.</li>
+            </ol>
+            <div class="mt-1 text-muted">
+                Already a member? Contact us if your account isn't linked within 24 hours.
+            </div>
+        </div>
+    </div>
+</div>
+
 <form asp-action="MemberRegister" method="post" novalidate>
     @Html.AntiForgeryToken()
 
@@ -22,25 +41,44 @@
 
     <div class="mb-3">
         <label asp-for="Email" class="form-label fw-bold"></label>
-        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email" />
-        <span asp-validation-for="Email" class="text-danger"></span>
+        <input asp-for="Email" class="form-control form-control-lg"
+               placeholder="Enter your business email" autocomplete="email" />
+        <div class="form-text">Use the email address associated with your chamber membership.</div>
+        <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="Password" class="form-label fw-bold"></label>
-        <input asp-for="Password" class="form-control form-control-lg" placeholder="Create a password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
+        <div class="input-group">
+            <input asp-for="Password" id="regPassword" type="password"
+                   class="form-control form-control-lg" placeholder="Create a password"
+                   autocomplete="new-password" />
+            <button class="btn btn-outline-secondary" type="button" id="toggleRegPw"
+                    tabindex="-1" aria-label="Show/hide password">
+                <i class="fa-regular fa-eye"></i>
+            </button>
+        </div>
+        <div class="form-text">Min. 8 characters with uppercase, number, and symbol.</div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
 
     <div class="mb-4">
         <label asp-for="ConfirmPassword" class="form-label fw-bold"></label>
-        <input asp-for="ConfirmPassword" class="form-control form-control-lg" placeholder="Confirm your password" />
-        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        <div class="input-group">
+            <input asp-for="ConfirmPassword" id="regConfirm" type="password"
+                   class="form-control form-control-lg" placeholder="Confirm your password"
+                   autocomplete="new-password" />
+            <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPw"
+                    tabindex="-1" aria-label="Show/hide password">
+                <i class="fa-regular fa-eye"></i>
+            </button>
+        </div>
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
     </div>
 
     <div class="d-grid mb-3">
         <button type="submit" class="btn btn-notl-blue btn-lg">
-            <i class="fa-solid fa-circle-check me-2"></i>REGISTER
+            <i class="fa-solid fa-circle-check me-2"></i>CREATE ACCOUNT
         </button>
     </div>
 
@@ -50,6 +88,27 @@
     </div>
 </form>
 
+<div class="text-center mt-3 small text-muted">
+    Chamber staff? <a asp-action="StaffLogin" class="text-decoration-none fw-bold">Staff Login &rarr;</a>
+</div>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePw(inputId, btnId) {
+            document.getElementById(btnId)?.addEventListener('click', function () {
+                const inp = document.getElementById(inputId);
+                const icon = this.querySelector('i');
+                if (inp.type === 'password') {
+                    inp.type = 'text';
+                    icon.classList.replace('fa-eye', 'fa-eye-slash');
+                } else {
+                    inp.type = 'password';
+                    icon.classList.replace('fa-eye-slash', 'fa-eye');
+                }
+            });
+        }
+        togglePw('regPassword', 'toggleRegPw');
+        togglePw('regConfirm', 'toggleConfirmPw');
+    </script>
 }
