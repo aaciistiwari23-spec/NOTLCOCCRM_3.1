@@ -11,7 +11,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 
     <style>
-        /* Smooth page fade-in — eliminates jarring transitions */
         body {
             opacity: 0;
             transition: opacity 0.18s ease;
@@ -61,9 +60,8 @@
             transition: all 0.2s ease;
         }
 
-            .topbar-icon-btn:hover, .topbar-icon-btn:focus {
+            .topbar-icon-btn:hover {
                 background: linear-gradient(135deg,#ffffff 0%,#eef6fb 100%);
-                color: var(--notl-blue);
                 border-color: rgba(0,61,92,0.22);
                 transform: translateY(-1px);
                 box-shadow: 0 12px 24px rgba(0,0,0,0.12);
@@ -85,13 +83,6 @@
             gap: 0.5rem;
         }
 
-            .topbar-user-btn:hover, .topbar-user-btn:focus {
-                color: var(--notl-blue);
-                border-color: rgba(0,61,92,0.22);
-                transform: translateY(-1px);
-                box-shadow: 0 12px 24px rgba(0,0,0,0.12);
-            }
-
         .topbar-user-initials {
             width: 30px;
             height: 30px;
@@ -105,21 +96,8 @@
             font-weight: 700;
         }
 
-        .topbar-user-caret {
-            font-size: 0.8rem;
-            opacity: 0.8;
-        }
-
         .account-dropdown-menu {
             min-width: 270px;
-        }
-
-            .account-dropdown-menu .dropdown-item i {
-                width: 20px;
-            }
-
-        .logout-inline-form {
-            margin: 0;
         }
 
         .logout-inline-btn {
@@ -131,27 +109,9 @@
             color: #212529;
         }
 
-            .logout-inline-btn:hover {
-                background-color: #f8f9fa;
-            }
-
-        .account-user-label {
-            font-size: 0.78rem;
-            color: #6c757d;
-        }
-
-        .account-user-email {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--notl-blue);
-            word-break: break-word;
-        }
-
-        /* Active nav: fixed-height underline so hover never shifts layout */
         .navbar-custom .nav-link {
             padding-bottom: calc(1rem - 3px) !important;
             border-bottom: 3px solid transparent;
-            transition: border-color 0.15s ease, color 0.15s ease;
         }
 
             .navbar-custom .nav-link.active-page {
@@ -160,11 +120,6 @@
                 border-bottom-color: #38bdf8;
             }
 
-            .navbar-custom .nav-link:hover:not(.active-page) {
-                border-bottom-color: rgba(56,189,248,0.4);
-            }
-
-        /* Card/section entry animation */
         .card, main > .alert {
             animation: fadeSlideIn 0.2s ease both;
         }
@@ -180,76 +135,9 @@
                 transform: translateY(0);
             }
         }
-
-        @@media (max-width: 991.98px) {
-            .layout-logo-wrap {
-                height: 72px;
-            }
-
-            .navbar-custom .navbar-collapse {
-                padding: 0.75rem 1rem 1rem !important;
-            }
-
-            .navbar-custom .navbar-nav {
-                align-items: stretch !important;
-                width: 100%;
-            }
-
-            .navbar-custom .nav-item {
-                width: 100%;
-            }
-
-            .navbar-custom .navbar-nav .nav-link {
-                padding: 0.8rem 0.75rem !important;
-                white-space: normal;
-                border-bottom: 1px solid rgba(255,255,255,0.08) !important;
-                border-left: 3px solid transparent;
-            }
-
-            .navbar-custom .nav-link.active-page {
-                border-bottom-color: rgba(255,255,255,0.08) !important;
-                border-left-color: #38bdf8;
-            }
-
-            .navbar-custom .d-flex.ms-auto {
-                width: 100%;
-                margin-top: 0.75rem;
-            }
-
-            .navbar-action-wrap {
-                width: 100%;
-                justify-content: flex-end;
-                gap: 0.6rem;
-            }
-
-            .account-dropdown-menu {
-                width: 100%;
-                min-width: 100%;
-            }
-        }
-
-        @@media (max-width: 575.98px) {
-            .layout-logo-wrap {
-                height: 60px;
-            }
-
-            .container.flex-grow-1 {
-                padding-left: 0.85rem;
-                padding-right: 0.85rem;
-            }
-
-            .toast-container {
-                width: 100%;
-                max-width: 100%;
-                padding: 0.75rem !important;
-            }
-
-            #notlToast, #loadingToast {
-                width: 100%;
-            }
-        }
     </style>
 </head>
+
 <body class="d-flex flex-column min-vh-100" style="background-color: #f4f7f9;">
     @{
         string currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
@@ -262,17 +150,11 @@
         bool isManager = User.IsInRole("Manager");
         bool isMember = User.IsInRole("Member");
 
-        // Members must NEVER see staff nav — explicit gate
         bool isStaffSecurity = isAdmin || isStaff || isSales || isFinance || isManager;
 
-        string currentUserEmail = User?.Identity?.IsAuthenticated == true
-        ? (User.Identity?.Name ?? "Signed In User") : "";
+        string currentUserEmail = User?.Identity?.IsAuthenticated == true ? (User.Identity?.Name ?? "Signed In User") : "";
+        string currentUserInitials = !string.IsNullOrWhiteSpace(currentUserEmail) ? currentUserEmail.Substring(0, 1).ToUpper() : "U";
 
-        string currentUserInitials = "U";
-        if (User?.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(currentUserEmail))
-            currentUserInitials = currentUserEmail.Substring(0, 1).ToUpper();
-
-        // Permissions — members never satisfy any of these
         bool canSeeDashboard = isStaffSecurity;
         bool canSeeMembers = isStaffSecurity;
         bool canSeeCategory = isAdmin || isSales || isManager;
@@ -282,7 +164,6 @@
         bool canSeeAnalytics = isAdmin || isFinance || isManager;
         bool canSeeHelp = isStaffSecurity;
 
-        // Logo destination: staff → dashboard, member → portal, anon → staff login
         string logoController = isStaffSecurity ? "Home" : (isMember ? "MemberPortal" : "Account");
         string logoAction = isStaffSecurity ? "Index" : (isMember ? "Launch" : "StaffLogin");
     }
@@ -294,19 +175,11 @@
                 <a class="navbar-brand d-flex align-items-center p-0 m-0"
                    asp-controller="@logoController" asp-action="@logoAction">
                     <div class="layout-logo-wrap p-0">
-                        <img src="~/images/notl_logo_jpg__1.jpg"
-                             alt="NOTL Chamber logo" class="layout-logo-img" />
+                        <img src="~/images/notl_logo_jpg__1.jpg" class="layout-logo-img" />
                     </div>
                 </a>
 
-                <button class="navbar-toggler me-2" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                        aria-controls="navbarNav" aria-expanded="false"
-                        aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse px-4" id="navbarNav">
+                <div class="collapse navbar-collapse px-4">
                     <ul class="navbar-nav me-auto align-items-center">
 
                         @if (canSeeDashboard)
@@ -319,281 +192,71 @@
                             </li>
                         }
 
-                        @if (canSeeMembers)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Member" ? "active-page" : "")"
-                                   asp-controller="Member" asp-action="Index">
-                                    <i class="fas fa-users-cog me-1"></i> Members
-                                </a>
-                            </li>
-                        }
-
-                        @if (canSeeCategory)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Classifications" ? "active-page" : "")"
-                                   asp-controller="Classifications" asp-action="Index">
-                                    <i class="fas fa-tags me-1"></i> Category
-                                </a>
-                            </li>
-                        }
-
-                        @if (canSeeDiscount)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Discount" ? "active-page" : "")"
-                                   asp-controller="Discount" asp-action="Index">
-                                    <i class="fas fa-percent me-1"></i> Discount
-                                </a>
-                            </li>
-                        }
-
-                        @if (canSeeArchive)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Archive" ? "active-page" : "")"
-                                   asp-controller="Archive" asp-action="Index">
-                                    <i class="fa-solid fa-box-archive me-1"></i> Archive
-                                </a>
-                            </li>
-                        }
-
-                        @if (canSeeReports)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Reports" ? "active-page" : "")"
-                                   asp-controller="Reports" asp-action="Index">
-                                    <i class="fa-solid fa-file-lines me-1"></i> Reports
-                                </a>
-                            </li>
-                        }
-
-                        @if (canSeeAnalytics)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Analytics" ? "active-page" : "")"
-                                   asp-controller="Analytics" asp-action="Index">
-                                    <i class="fa-solid fa-chart-column me-1"></i> Analytics
-                                </a>
-                            </li>
-                        }
-<<<<<<< HEAD
-
-=======
->>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                     </ul>
 
                     <div class="d-flex ms-auto">
                         <div class="navbar-action-wrap">
 
-                            @if (canSeeHelp)
-                            {
-                                <a class="topbar-icon-btn text-decoration-none"
-                                   asp-controller="Help" asp-action="Index"
-                                   data-bs-toggle="tooltip" title="Help and user guide"
-                                   aria-label="Help">
-                                    <i class="fa-regular fa-circle-question"></i>
-                                </a>
-                            }
-
                             @if (isStaffSecurity)
                             {
                                 <div class="dropdown">
-                                    <button class="topbar-user-btn dropdown-toggle" type="button"
-                                            data-bs-toggle="dropdown" aria-expanded="false"
-                                            title="Account" aria-label="Account">
+                                    <button class="topbar-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                         <span class="topbar-user-initials">@currentUserInitials</span>
-                                        <i class="fa-solid fa-chevron-down topbar-user-caret"></i>
                                     </button>
+
                                     <ul class="dropdown-menu dropdown-menu-end account-dropdown-menu">
-                                        <li class="px-3 py-2">
-                                            <div class="account-user-label">Signed in as</div>
-                                            <div class="account-user-email">@currentUserEmail</div>
-                                        </li>
-                                        <li><hr class="dropdown-divider"></li>
 
                                         @if (isAdmin)
                                         {
                                             <li>
-                                                <a class="dropdown-item @(currentController == "RoleManagement" ? "active" : "")"
-                                                   asp-controller="RoleManagement" asp-action="Index">
-<<<<<<< HEAD
-                                                    <i class="fa-solid fa-user-shield me-2"></i>Role Management
-=======
+                                                <a class="dropdown-item" asp-controller="RoleManagement" asp-action="Index">
                                                     <i class="fa-solid fa-user-shield me-2"></i>
                                                     Role Management
->>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                                                 </a>
                                             </li>
 
                                             <li>
-                                                <a class="dropdown-item @(currentController == "MemberUserMap" ? "active" : "")"
-                                                   asp-controller="MemberUserMap" asp-action="Index">
-<<<<<<< HEAD
-                                                    <i class="fa-solid fa-link me-2"></i>Member User Map
-=======
+                                                <a class="dropdown-item" asp-controller="MemberUserMap" asp-action="Index">
                                                     <i class="fa-solid fa-link me-2"></i>
                                                     Member User Map
->>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                                                 </a>
                                             </li>
 
                                             <li>
-                                                <a class="dropdown-item @(currentController == "Account" && currentAction == "StaffCreate" ? "active" : "")"
-                                                   asp-controller="Account" asp-action="StaffCreate">
-<<<<<<< HEAD
-                                                    <i class="fa-solid fa-user-plus me-2"></i>Create Staff Account
-=======
+                                                <a class="dropdown-item" asp-controller="Account" asp-action="StaffCreate">
                                                     <i class="fa-solid fa-user-plus me-2"></i>
                                                     Create Staff Account
->>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                                                 </a>
                                             </li>
                                         }
 
-<<<<<<< HEAD
                                         <li>
-                                            <a class="dropdown-item @(currentController == "Account" && currentAction == "StaffProfile" ? "active" : "")"
-                                               asp-controller="Account" asp-action="StaffProfile">
-                                                <i class="fa-solid fa-id-badge me-2"></i>Edit My Profile
-                                            </a>
-                                        </li>
-                                        <li><hr class="dropdown-divider"></li>
-                                        <li>
-                                            <form asp-controller="Account" asp-action="StaffLogout"
-                                                  method="post" class="logout-inline-form">
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" class="logout-inline-btn">
-                                                    <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
-=======
-                                        <li>
-                                            <a class="dropdown-item @(currentController == "Account" && currentAction == "StaffProfile" ? "active" : "")"
-                                               asp-controller="Account" asp-action="StaffProfile">
+                                            <a class="dropdown-item" asp-controller="Account" asp-action="StaffProfile">
                                                 <i class="fa-solid fa-id-badge me-2"></i>
                                                 Edit My Profile
                                             </a>
                                         </li>
 
-                                        <li><hr class="dropdown-divider"></li>
-
                                         <li>
-                                            <form asp-controller="Account" asp-action="StaffLogout" method="post" class="logout-inline-form">
-                                                @Html.AntiForgeryToken()
+                                            <form asp-controller="Account" asp-action="StaffLogout" method="post">
                                                 <button type="submit" class="logout-inline-btn">
                                                     <i class="fa-solid fa-right-from-bracket me-2"></i>
                                                     Logout
->>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
                                                 </button>
                                             </form>
                                         </li>
-                                    </ul>
-                                </div>
-                            }
 
-                            @if (isMember)
-                            {
-                                <div class="dropdown">
-                                    <button class="topbar-user-btn dropdown-toggle" type="button"
-                                            data-bs-toggle="dropdown" aria-expanded="false"
-                                            title="Member Account" aria-label="Member Account">
-                                        <span class="topbar-user-initials">@currentUserInitials</span>
-                                        <i class="fa-solid fa-chevron-down topbar-user-caret"></i>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end account-dropdown-menu">
-                                        <li class="px-3 py-2">
-                                            <div class="account-user-label">Signed in as member</div>
-                                            <div class="account-user-email">@currentUserEmail</div>
-                                        </li>
-                                        <li><hr class="dropdown-divider"></li>
-                                        <li>
-                                            <a class="dropdown-item"
-                                               asp-controller="MemberPortal" asp-action="Launch">
-                                                <i class="fa-solid fa-house me-2"></i>My Portal
-                                            </a>
-                                        </li>
-                                        <li><hr class="dropdown-divider"></li>
-                                        <li>
-                                            <form asp-controller="Account" asp-action="MemberLogout"
-                                                  method="post" class="logout-inline-form">
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" class="logout-inline-btn">
-                                                    <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
-                                                </button>
-                                            </form>
-                                        </li>
                                     </ul>
                                 </div>
                             }
 
                         </div>
                     </div>
-                    <div class="d-flex align-items-center pe-3"></div>
+
                 </div>
             </div>
         </nav>
     </header>
-
-    <div class="container flex-grow-1">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <input type="hidden" id="successTrigger" value="@TempData["Success"]" />
-    <input type="hidden" id="errorTrigger" value="@TempData["Error"]" />
-
-    <div class="toast-container position-fixed top-0 end-0 p-3 notl-toast-stack" style="z-index:1080;">
-        <div id="notlToast" class="toast notl-toast mb-2" role="alert" aria-live="assertive" aria-atomic="true">
-            <div id="toastHeader" class="toast-header text-white">
-                <i id="toastIcon" class="fa-solid me-2"></i>
-                <strong class="me-auto" id="toastTitle">Notification</strong>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-            <div class="toast-body" id="toastMessage"></div>
-        </div>
-        <div id="loadingToast" class="toast notl-toast" role="alert" aria-live="polite"
-             aria-atomic="true" data-bs-autohide="false">
-            <div class="toast-header text-white"
-                 style="background-color:var(--notl-blue);border-bottom:4px solid var(--notl-sky);">
-                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
-                <strong class="me-auto">System Processing</strong>
-            </div>
-            <div class="toast-body">
-                <i class="fa-solid fa-file-csv me-2 text-notl-blue"></i>
-                Importing member records... Please do not refresh.
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content shadow border-0">
-                <div id="feedbackHeader" class="modal-header text-white">
-                    <h5 class="modal-title">
-                        <i id="feedbackIcon" class="fa-solid me-2"></i>
-                        <span id="feedbackTitle">Notification</span>
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white"
-                            data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body py-5 text-center">
-                    <div id="feedbackMessage" class="fw-bold mb-2"></div>
-                    <p id="feedbackSubtext" class="text-muted mb-0"></p>
-                </div>
-                <div class="modal-footer bg-light border-0 justify-content-center">
-<<<<<<< HEAD
-                    <button type="button" class="btn btn-notl-blue px-5"
-                            data-bs-dismiss="modal">
-                        Acknowledged
-                    </button>
-=======
-                    <button type="button" class="btn btn-notl-blue px-5" data-bs-dismiss="modal">Acknowledged</button>
->>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
-                </div>
-            </div>
-        </div>
-    </div>
 
     <footer class="footer-custom text-center py-4 mt-auto border-top">
         <div class="container">
@@ -601,37 +264,22 @@
         </div>
     </footer>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-
     <script>
-        // Smooth page fade-in
         document.addEventListener("DOMContentLoaded", function () {
             document.body.classList.add('page-ready');
-
-            // Tooltips
-            [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-              .forEach(el => new bootstrap.Tooltip(el));
         });
-<<<<<<< HEAD
 
-        // Fade out before navigation to reduce jarring transitions
         document.addEventListener('click', function (e) {
             const link = e.target.closest('a[href]');
             if (!link) return;
             const href = link.getAttribute('href');
-            if (!href || href.startsWith('#') || href.startsWith('javascript') ||
-                link.getAttribute('target') === '_blank' ||
-                e.ctrlKey || e.metaKey || e.shiftKey) return;
+            if (!href) return;
+
             e.preventDefault();
             document.body.style.opacity = '0';
             setTimeout(() => { window.location.href = href; }, 160);
         });
-=======
->>>>>>> parent of ae8717a (Made all changes that were mentioned in the wbs)
     </script>
 
-    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
