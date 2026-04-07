@@ -328,7 +328,7 @@ namespace NCC_MMS.Controllers
                 .Include(m => m.Contacts)
                 .Include(m => m.DiscountOffers)
                 .AsNoTracking()
-                .Where(m => m.IsDiscountParticipant && m.MembershipStatusID == activeStatusId);
+                .Where(m => m.IsDiscountParticipant == true && m.MembershipStatusID == activeStatusId);
 
             if (!string.IsNullOrWhiteSpace(searchString))
             {

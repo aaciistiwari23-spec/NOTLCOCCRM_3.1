@@ -45,7 +45,13 @@ namespace NCC_MMS.Controllers
                 }
                 else
                 {
-                    var user = await _userManager.FindByIdAsync(vm.UserId);
+                    var user = await _userManager.FindByIdAsync(vm.UserId??"");
+
+                    if (user != null && string.Equals(user.Email, User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        ModelState.AddModelError("", "Security Policy: You cannot modify roles for your own account to prevent accidental lockout.");
+                        return View(await BuildVM(vm));
+                    }
                     if (user == null)
                     {
                         ModelState.AddModelError("", "Selected user was not found.");
@@ -95,6 +101,12 @@ namespace NCC_MMS.Controllers
                     {
                         if (vm.RoleName == SystemRoles.Admin)
                         {
+                            if (string.Equals(user.Email, User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
+                            {
+                                ModelState.AddModelError("", "Security Exception: You cannot remove the Admin role from your own account.");
+                                return View(await BuildVM(vm));
+                            }
+
                             int adminCount = 0;
                             foreach (var existingUser in _userManager.Users.ToList())
                             {

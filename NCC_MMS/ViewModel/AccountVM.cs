@@ -42,10 +42,14 @@ namespace NCC_MMS.ViewModels
         [EmailAddress]
         public string Email { get; set; } = "";
 
+        // Inside MemberRegisterVM and ResetPasswordVM
+
         [Required]
-        [StringLength(100, ErrorMessage = "The password must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [StringLength(100, ErrorMessage = "The password must be at least {2} characters long, contain an uppercase letter, a digit, and a special character.", MinimumLength = 8)]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$",
+            ErrorMessage = "Password must have at least one uppercase, one lowercase, one number, and one special character.")]
         public string Password { get; set; } = "";
 
         [DataType(DataType.Password)]

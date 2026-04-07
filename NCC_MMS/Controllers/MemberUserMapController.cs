@@ -127,7 +127,8 @@ namespace NCC_MMS.Controllers
                                 _context.Update(member);
                                 await _context.SaveChangesAsync();
 
-                                TempData["Success"] = "Member portal mapping saved successfully.";
+                                // UPDATED: Clearer success message for manual mapping
+                                TempData["Success"] = $"Portal access granted! Account linked to {selectedUser.Email}. Member can now log in.";
                                 return RedirectToAction(nameof(Index));
                             }
                         }
@@ -163,6 +164,71 @@ namespace NCC_MMS.Controllers
             }
 
             return View(await BuildVM(vm));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = "SalesOrAdmin")]
+        public async Task<IActionResult> GenerateMemberLogin(int memberId)
+        {
+            var member = await _context.Members
+                .Include(m => m.Contacts)
+                .FirstOrDefaultAsync(m => m.ID == memberId);
+
+            if (member == null) return NotFound();
+
+            var primaryContact = member.Contacts.OrderBy(c => c.ID).FirstOrDefault();
+            if (primaryContact == null || string.IsNullOrWhiteSpace(primaryContact.Email))
+            {
+                TempData["Error"] = "Cannot generate login: The business has no primary contact email.";
+                return RedirectToAction("Details", "Member", new { id = memberId });
+            }
+
+            var email = primaryContact.Email.Trim();
+
+            var existingUser = await _userManager.FindByEmailAsync(email);
+            if (existingUser != null)
+            {
+                TempData["Error"] = $"An account with email {email} already exists. Please map it manually.";
+                return RedirectToAction("Details", "Member", new { id = memberId });
+            }
+
+            string tempPassword = $"Welcome@{DateTime.Now.Year}!{Guid.NewGuid().ToString().Substring(0, 4)}";
+
+            var newUser = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                FirstName = primaryContact.FirstName,
+                LastName = primaryContact.LastName,
+                IsActive = true,
+                CreatedOn = DateTime.Now
+            };
+
+            var createResult = await _userManager.CreateAsync(newUser, tempPassword);
+
+            if (createResult.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(newUser, SystemRoles.Member);
+
+                member.IdentityUserId = newUser.Id;
+                member.PortalAccessEnabled = true;
+                member.LastUpdated = DateTime.Now;
+
+                _context.Update(member);
+                await _context.SaveChangesAsync();
+
+                // UPDATED: Demo-friendly message providing credentials immediately
+                TempData["Success"] = $"Account created! Login: {email} | Temp Password: {tempPassword} (Copy this now for the member).";
+            }
+            else
+            {
+                var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
+                TempData["Error"] = $"Failed to create account: {errors}";
+            }
+
+            return RedirectToAction("Details", "Member", new { id = memberId });
         }
     }
 }
