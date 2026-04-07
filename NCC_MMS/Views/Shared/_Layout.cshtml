@@ -146,7 +146,7 @@
     </style>
 </head>
 
-<body class="d-flex flex-column min-vh-100" style="background-color: #f4f7f9;">
+<body style="background-color: #f4f7f9;">
     @{
         string currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
         string currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
@@ -370,9 +370,10 @@
 
                                         <li>
                                             <form asp-controller="Account" asp-action="StaffLogout"
-                                                  method="post" class="logout-inline-form m-0">
+                                                  method="post" class="logout-inline-form m-0" id="staffLogoutForm">
                                                 @Html.AntiForgeryToken()
-                                                <button type="submit" class="logout-inline-btn">
+                                                <button type="button" class="logout-inline-btn"
+                                                        onclick="showStaffLogoutConfirm()">
                                                     <i class="fa-solid fa-right-from-bracket me-2 text-danger"></i>
                                                     Logout
                                                 </button>
@@ -390,7 +391,7 @@
         </nav>
     </header>
 
-    <div class="container flex-grow-1">
+    <div class="container" style="min-height: calc(100vh - 200px);">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
@@ -473,14 +474,38 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     <script>
+        function showStaffLogoutConfirm() {
+            document.getElementById('confirmMessage').innerText = 'Are you sure you want to sign out?';
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+            document.getElementById('confirmBtnAction').onclick = function () {
+                document.getElementById('staffLogoutForm').submit();
+            };
+        }
+
+        function confirmAction(message, formId) {
+            document.getElementById('confirmMessage').innerText = message;
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+            document.getElementById('confirmBtnAction').onclick = function () {
+                document.getElementById(formId).submit();
+            };
+        }
+
+        document.addEventListener('click', function (e) {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+            e.preventDefault();
+            document.body.style.opacity = '0';
+            setTimeout(() => { window.location.href = href; }, 160);
+        });
+
         document.addEventListener("DOMContentLoaded", function () {
             document.body.classList.add('page-ready');
 
-            // Tooltips
             const tooltips = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
             tooltips.map(el => new bootstrap.Tooltip(el));
 
-            // Toast notifications
             var successMsg = document.getElementById("successTrigger")?.value;
             var errorMsg   = document.getElementById("errorTrigger")?.value;
 
@@ -500,28 +525,10 @@
                 new bootstrap.Toast(document.getElementById('notlToast')).show();
             }
         });
-
-        // Page transition fade
-        document.addEventListener('click', function (e) {
-            const link = e.target.closest('a[href]');
-            if (!link) return;
-            const href = link.getAttribute('href');
-            if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-            e.preventDefault();
-            document.body.style.opacity = '0';
-            setTimeout(() => { window.location.href = href; }, 160);
-        });
-
-        function confirmAction(message, formId) {
-            document.getElementById('confirmMessage').innerText = message;
-            new bootstrap.Modal(document.getElementById('confirmModal')).show();
-            document.getElementById('confirmBtnAction').onclick = function () {
-                document.getElementById(formId).submit();
-            };
-        }
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
+
 
 </body>
 </html>

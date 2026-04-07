@@ -3,70 +3,163 @@
     ViewData["Title"] = "Role Management";
 }
 
-<div class="container py-4">
-    <div class="d-flex align-items-center justify-content-between mb-4">
-        <div>
-            <h1 class="page-title m-0">Role Management</h1>
-        </div>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="page-title m-0">Role Management</h1>
+    <a asp-controller="Account" asp-action="StaffCreate" class="btn btn-notl-blue">
+        <i class="fa-solid fa-user-plus me-2"></i>Create Staff Account
+    </a>
+</div>
 
-        <a asp-controller="Account" asp-action="StaffCreate" class="btn btn-notl-blue">
-            <i class="fa-solid fa-user-plus me-2"></i>Create Staff Account
-        </a>
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger shadow-sm border-0 mb-4">
+        <div class="fw-bold mb-1">Please fix the following:</div>
+        <div asp-validation-summary="All" class="mb-0"></div>
     </div>
+}
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div class="alert alert-danger shadow-sm border-0">
-            <div class="fw-bold mb-1">Please fix the following:</div>
-            <div asp-validation-summary="All" class="mb-0"></div>
-        </div>
-    }
-
-    <div class="row g-4">
-        <div class="col-xl-4">
-            <div class="industrial-panel p-4 mb-4">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="me-3 fs-4 text-notl-blue">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <div>
-                        <h5 class="fw-bold mb-1">System Roles</h5>
-                        <div class="text-muted small">Fixed business roles only</div>
-                    </div>
-                </div>
-
-                <div class="small text-muted mb-3">
-                    Custom role creation is disabled to keep permissions clean and consistent.
-                </div>
-
-                <div class="d-flex flex-wrap gap-2">
-                    <span class="badge bg-dark">Admin</span>
-                    <span class="badge bg-primary">Sales</span>
-                    <span class="badge bg-success">Finance</span>
-                    <span class="badge bg-info text-dark">Manager</span>
-                    <span class="badge bg-secondary">Staff</span>
-                    <span class="badge bg-light text-dark border">Member</span>
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">
+                <i class="fa-solid fa-circle-info me-2 text-notl-blue"></i>
+                Permission Matrix — What Each Role Can Access
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:22%;">Feature</th>
+                                <th class="text-center"><span class="badge bg-dark">Admin</span></th>
+                                <th class="text-center"><span class="badge bg-info text-dark">Manager</span></th>
+                                <th class="text-center"><span class="badge bg-primary">Sales</span></th>
+                                <th class="text-center"><span class="badge bg-success">Finance</span></th>
+                                <th class="text-center"><span class="badge bg-secondary">Staff</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-semibold">Dashboard</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">View Members</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Create / Edit Members</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Archive Members</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Restore / Delete Archive</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Manage Discounts</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Manage Categories</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Reports</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Analytics</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Role Management</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Member Portal Map</td>
+                                <td class="text-center text-success"><i class="fa-solid fa-check"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                                <td class="text-center text-muted"><i class="fa-solid fa-xmark"></i></td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
 
-            <div class="industrial-panel p-4">
-                <h5 class="fw-bold mb-3">Assign or Remove Role</h5>
-
+<div class="row g-4">
+    <div class="col-xl-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold">
+                <i class="fa-solid fa-user-gear me-2 text-notl-blue"></i>
+                Assign or Remove Role
+            </div>
+            <div class="card-body">
                 <form asp-action="Index" method="post">
                     @Html.AntiForgeryToken()
 
                     <div class="mb-3">
-                        <label asp-for="UserId" class="form-label fw-bold"></label>
+                        <label asp-for="UserId" class="form-label fw-semibold">Staff User</label>
                         <select asp-for="UserId" asp-items="Model.UserList" class="form-select">
-                            <option value="">Select Internal User</option>
+                            <option value="">Select a user...</option>
                         </select>
+                        <div class="form-text">Select from existing internal staff accounts.</div>
                     </div>
 
                     <div class="mb-4">
-                        <label asp-for="RoleName" class="form-label fw-bold"></label>
+                        <label asp-for="RoleName" class="form-label fw-semibold">Role</label>
                         <select asp-for="RoleName" asp-items="Model.RoleList" class="form-select">
-                            <option value="">Select Role</option>
+                            <option value="">Select a role...</option>
                         </select>
+                        <div class="form-text">Only one internal role can be assigned per user.</div>
                     </div>
 
                     <div class="d-grid gap-2">
@@ -81,19 +174,57 @@
             </div>
         </div>
 
-        <div class="col-xl-8">
-            <div class="industrial-panel overflow-hidden">
-                <div class="p-3 border-bottom bg-light fw-bold">
-                    Internal Users and Current Roles
-                </div>
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold">
+                <i class="fa-solid fa-circle-info me-2 text-notl-blue"></i>
+                Role Descriptions
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex align-items-start gap-2 py-3">
+                        <span class="badge bg-dark mt-1">Admin</span>
+                        <div>Full access to all features including role management and member portal mapping.</div>
+                    </li>
+                    <li class="list-group-item d-flex align-items-start gap-2 py-3">
+                        <span class="badge bg-info text-dark mt-1">Manager</span>
+                        <div>Access to members, discounts, categories, reports, and analytics.</div>
+                    </li>
+                    <li class="list-group-item d-flex align-items-start gap-2 py-3">
+                        <span class="badge bg-primary mt-1">Sales</span>
+                        <div>Create and edit members and discounts. Access reports.</div>
+                    </li>
+                    <li class="list-group-item d-flex align-items-start gap-2 py-3">
+                        <span class="badge bg-success mt-1">Finance</span>
+                        <div>Archive members, restore from archive, and view analytics and reports.</div>
+                    </li>
+                    <li class="list-group-item d-flex align-items-start gap-2 py-3">
+                        <span class="badge bg-secondary mt-1">Staff</span>
+                        <div>View-only access to members and dashboard. No editing or deletion.</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
 
-                <div class="page-table-wrap">
+    <div class="col-xl-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fa-solid fa-users me-2 text-notl-blue"></i>
+                    Internal Staff Accounts
+                </span>
+                <span class="badge bg-light text-dark border">
+                    @Model.ExistingUsers.Count() user@(Model.ExistingUsers.Count() == 1 ? "" : "s")
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
                     <table class="table mb-0 align-middle">
                         <thead class="table-light">
                             <tr>
                                 <th>Email</th>
-                                <th>Status</th>
-                                <th>Roles</th>
+                                <th class="text-center">Status</th>
+                                <th>Assigned Role</th>
                                 <th class="text-end">Action</th>
                             </tr>
                         </thead>
@@ -101,16 +232,27 @@
                             @if (!Model.ExistingUsers.Any())
                             {
                                 <tr>
-                                    <td colspan="4" class="text-muted">No users found.</td>
+                                    <td colspan="4" class="text-muted py-3">No staff users found.</td>
                                 </tr>
                             }
                             else
                             {
                                 foreach (var user in Model.ExistingUsers)
                                 {
-                                    <tr>
-                                        <td class="fw-semibold">@user.Email</td>
+                                    bool isCurrentUser = User.Identity?.Name == user.Email;
+
+                                    <tr class="@(!user.IsActive ? "opacity-50" : "")">
                                         <td>
+                                            <div class="fw-semibold">@user.Email</div>
+                                            @if (isCurrentUser)
+                                            {
+                                                <div class="small text-muted">
+                                                    <i class="fa-solid fa-circle-dot me-1 text-success"></i>
+                                                    Currently signed in
+                                                </div>
+                                            }
+                                        </td>
+                                        <td class="text-center">
                                             @if (user.IsActive)
                                             {
                                                 <span class="badge bg-success">Active</span>
@@ -134,29 +276,31 @@
                                                         "Staff" => "bg-secondary",
                                                         _ => "bg-light text-dark border"
                                                     };
-
                                                     <span class="badge @badgeClass me-1">@role</span>
                                                 }
                                             }
                                             else
                                             {
-                                                <span class="text-muted">No roles assigned</span>
+                                                <span class="text-muted small">No role assigned</span>
                                             }
                                         </td>
                                         <td class="text-end">
                                             <form asp-action="Index" method="post" class="d-inline">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="targetUserId" value="@user.UserId" />
-                                                @if (User.Identity?.Name != user.Email)
+                                                @if (!isCurrentUser)
                                                 {
-                                                    <button type="submit" name="actionButton" value="ToggleActive" class="btn btn-sm @(user.IsActive ? "btn-outline-danger-notl" : "btn-outline-success")">
+                                                    <button type="submit"
+                                                            name="actionButton"
+                                                            value="ToggleActive"
+                                                            class="btn btn-sm @(user.IsActive ? "btn-outline-danger-notl" : "btn-outline-success")">
                                                         @(user.IsActive ? "Deactivate" : "Activate")
                                                     </button>
                                                 }
                                                 else
                                                 {
-                                                    <button type="button" class="btn btn-sm btn-secondary" disabled title="You cannot deactivate your own account">
-                                                        <i class="fa-solid fa-lock"></i> Current User
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                                                        <i class="fa-solid fa-lock me-1"></i>Current User
                                                     </button>
                                                 }
                                             </form>

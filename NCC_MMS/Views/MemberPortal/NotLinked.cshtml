@@ -3,17 +3,37 @@
     ViewData["Title"] = "Account Not Linked";
 }
 
-<div class="member-portal-card card">
-    <div class="card-body text-center p-4">
-        <div class="mb-3" style="font-size:2rem; color:#8B0000;">
+<div class="member-portal-card card border-0 shadow-sm">
+    <div class="card-body text-center p-5">
+
+        <div class="mb-3" style="font-size:3rem; color:#ffc107;">
             <i class="fa-solid fa-circle-exclamation"></i>
         </div>
-        <h2 class="h4 fw-bold">Account Not Linked</h2>
-        <p class="text-muted">
-            Your sign-in account is not yet linked to a chamber member record, or portal access has not been enabled.
+
+        <h2 class="h4 fw-bold mb-2">Account Not Linked</h2>
+
+        <p class="text-muted mb-3">
+            Your account is not yet linked to a Chamber membership record,
+            or portal access has not been enabled.
         </p>
-        <p class="text-muted mb-0">
-            Please contact the Chamber for assistance.
-        </p>
+
+        <div class="p-3 rounded mb-4 text-start small"
+             style="background:#fff8e1; border-left:4px solid #ffc107;">
+            <div class="fw-semibold mb-1">What to do next:</div>
+            <ol class="mb-0 ps-3">
+                <li class="mb-1">Make sure you registered with your business email.</li>
+                <li class="mb-1">Contact the Chamber and ask staff to link your account.</li>
+                <li>Once linked, sign in again to access your benefits.</li>
+            </ol>
+        </div>
+
+        <div class="d-grid gap-2">
+            <form asp-controller="Account" asp-action="MemberLogout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary w-100">
+                    <i class="fa-solid fa-right-from-bracket me-1"></i> Sign Out
+                </button>
+            </form>
+        </div>
     </div>
 </div>
