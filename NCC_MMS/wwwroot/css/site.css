@@ -22,11 +22,8 @@ html, body {
 
 .page-title {
     color: var(--notl-blue);
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-left: 8px solid var(--notl-red);
-    padding-left: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
 }
 
 /* --- 3. INDUSTRIAL TABLE PANEL --- */
