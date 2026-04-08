@@ -2,31 +2,309 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
     <title>@ViewData["Title"] - NOTL Member Portal</title>
-
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/memberportal.css" asp-append-version="true" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body.member-portal-body {
+            background-color: #f4f6f9;
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-text-size-adjust: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .member-portal-shell {
+            display: flex;
+            flex-direction: column;
+            min-height: 100dvh;
+            max-width: 480px;
+            margin: 0 auto;
+            background: #f4f6f9;
+            position: relative;
+        }
+
+        .member-portal-header {
+            background: linear-gradient(135deg, #003d5c 0%, #1a6a8a 100%);
+            color: white;
+            padding: 14px 18px 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .member-portal-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .member-portal-brand {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .member-portal-subtitle {
+            font-size: 0.72rem;
+            opacity: 0.75;
+            margin-top: 1px;
+            letter-spacing: 0.5px;
+        }
+
+        .member-portal-help-link {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.68rem;
+            gap: 2px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: background 0.15s;
+        }
+
+            .member-portal-help-link i {
+                font-size: 1.2rem;
+            }
+
+            .member-portal-help-link:hover,
+            .member-portal-help-link.active {
+                color: white;
+                background: rgba(255,255,255,0.15);
+            }
+
+        .member-portal-main {
+            flex: 1;
+            padding: 16px 16px 100px;
+            overflow-y: auto;
+        }
+
+        .member-portal-card {
+            border-radius: 14px !important;
+            border: none !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07) !important;
+            overflow: hidden;
+        }
+
+            .member-portal-card .card-body {
+                padding: 16px;
+            }
+
+        .member-portal-btn-primary {
+            background: linear-gradient(135deg, #003d5c, #1a6a8a);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: opacity 0.15s;
+        }
+
+            .member-portal-btn-primary:hover {
+                opacity: 0.9;
+                color: white;
+            }
+
+        .member-portal-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            border-top: 1px solid #e8eaed;
+            display: flex;
+            align-items: stretch;
+            z-index: 200;
+            box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+            .member-portal-bottom-nav a,
+            .member-portal-logout-btn {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 10px 4px 8px;
+                color: #888;
+                text-decoration: none;
+                font-size: 0.62rem;
+                font-weight: 500;
+                gap: 3px;
+                border: none;
+                background: transparent;
+                cursor: pointer;
+                transition: color 0.15s;
+                min-height: 60px;
+            }
+
+                .member-portal-bottom-nav a i,
+                .member-portal-logout-btn i {
+                    font-size: 1.25rem;
+                    display: block;
+                    margin-bottom: 2px;
+                }
+
+                .member-portal-bottom-nav a.active {
+                    color: #003d5c;
+                    font-weight: 700;
+                }
+
+                    .member-portal-bottom-nav a.active i {
+                        color: #003d5c;
+                    }
+
+        .member-portal-logout-btn {
+            color: #c0392b;
+        }
+
+            .member-portal-logout-btn:hover {
+                color: #a70303;
+            }
+
+        .member-portal-logout-form {
+            flex: 1;
+            display: flex;
+        }
+
+        .member-portal-hero {
+            background: linear-gradient(135deg, #003d5c 0%, #1a6a8a 100%);
+            color: white;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .member-portal-stat-card {
+            border-radius: 12px !important;
+        }
+
+        .member-portal-action-tile {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid #e8eaed !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: transform 0.15s, box-shadow 0.15s;
+            display: block;
+            padding: 18px 12px;
+            text-align: center;
+            text-decoration: none;
+            color: #1a1a2e;
+        }
+
+            .member-portal-action-tile:hover,
+            .member-portal-action-tile:active {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+                color: #003d5c;
+            }
+
+        .member-portal-main .form-control,
+        .member-portal-main .form-select {
+            font-size: 1rem;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #dde1e7;
+        }
+
+            .member-portal-main .form-control:focus,
+            .member-portal-main .form-select:focus {
+                border-color: #1a6a8a;
+                box-shadow: 0 0 0 3px rgba(26,106,138,0.15);
+            }
+
+        .member-portal-main h2 {
+            font-size: 1.3rem;
+        }
+
+        .member-portal-main .small {
+            font-size: 0.85rem;
+        }
+
+        .member-portal-main .alert {
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+
+        .member-portal-main .badge {
+            font-size: 0.72rem;
+            border-radius: 6px;
+        }
+
+        @@media (min-width: 481px) {
+            .member-portal-shell
+
+        {
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            margin-bottom: 20px;
+            border-radius: 20px;
+            overflow: hidden;
+            min-height: calc(100dvh - 40px);
+        }
+
+        .member-portal-bottom-nav {
+            border-radius: 0 0 20px 20px;
+            bottom: 20px;
+        }
+
+        }
+
+        @@media (max-width: 360px) {
+            body .member-portal-body
+
+        {
+            font-size: 15px;
+        }
+
+        .member-portal-bottom-nav a,
+        .member-portal-logout-btn {
+            font-size: 0.58rem;
+            padding: 8px 2px 6px;
+        }
+
+            .member-portal-bottom-nav a i,
+            .member-portal-logout-btn i {
+                font-size: 1.1rem;
+            }
+
+        }
+    </style>
 </head>
+
 <body class="member-portal-body">
     @{
         string currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
     }
 
     <div class="member-portal-shell">
+
         <header class="member-portal-header">
             <div class="member-portal-header-row">
                 <div class="member-portal-brand-wrap">
                     <div class="member-portal-brand">NOTL Chamber</div>
                     <div class="member-portal-subtitle">Member Portal</div>
                 </div>
-
                 <a asp-controller="MemberPortal"
                    asp-action="Help"
                    class="member-portal-help-link @(currentAction == "Help" ? "active" : "")"
-                   title="Help">
+                   title="Help & Guide">
                     <i class="fa-solid fa-circle-question"></i>
                     <span>Help</span>
                 </a>
@@ -37,41 +315,85 @@
             @RenderBody()
         </main>
 
-        <nav class="member-portal-bottom-nav member-portal-bottom-nav-5">
+        <nav class="member-portal-bottom-nav" aria-label="Member portal navigation">
             <a asp-controller="MemberPortal" asp-action="Index"
-               class="@(currentAction == "Index" ? "active" : "")">
-                <div><i class="fa-solid fa-house"></i></div>
-                <div>Home</div>
+               class="@(currentAction == "Index" ? "active" : "")"
+               aria-label="Home">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
             </a>
 
             <a asp-controller="MemberPortal" asp-action="Discounts"
-               class="@(currentAction == "Discounts" || currentAction == "DiscountDetails" ? "active" : "")">
-                <div><i class="fa-solid fa-tags"></i></div>
-                <div>Discounts</div>
+               class="@(currentAction == "Discounts" || currentAction == "DiscountDetails" ? "active" : "")"
+               aria-label="Discounts">
+                <i class="fa-solid fa-tags"></i>
+                <span>Discounts</span>
             </a>
 
             <a asp-controller="MemberPortal" asp-action="MyCard"
-               class="@(currentAction == "MyCard" ? "active" : "")">
-                <div><i class="fa-solid fa-id-card"></i></div>
-                <div>My Card</div>
+               class="@(currentAction == "MyCard" ? "active" : "")"
+               aria-label="My Card">
+                <i class="fa-solid fa-id-card"></i>
+                <span>My Card</span>
             </a>
 
             <a asp-controller="MemberPortal" asp-action="Status"
-               class="@(currentAction == "Status" ? "active" : "")">
-                <div><i class="fa-solid fa-circle-check"></i></div>
-                <div>Status</div>
+               class="@(currentAction == "Status" ? "active" : "")"
+               aria-label="Status">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Status</span>
             </a>
 
-            <form asp-controller="Account" asp-action="MemberLogout" method="post" class="member-portal-logout-form">
+            <form asp-controller="Account" asp-action="MemberLogout"
+                  method="post" class="member-portal-logout-form" id="memberLogoutForm">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="member-portal-logout-btn">
-                    <div><i class="fa-solid fa-right-from-bracket"></i></div>
-                    <div>Logout</div>
+                <button type="button" class="member-portal-logout-btn" aria-label="Logout"
+                        onclick="showLogoutModal()">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
                 </button>
             </form>
         </nav>
+
+    </div>
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow" style="border-radius:16px; overflow:hidden;">
+                <div class="modal-header text-white border-0"
+                     style="background:linear-gradient(135deg, #003d5c, #1a6a8a);">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fa-solid fa-right-from-bracket me-2"></i> Sign Out
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white"
+                            data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <div class="mb-2" style="font-size:2.5rem; color:#003d5c;">
+                        <i class="fa-solid fa-circle-question"></i>
+                    </div>
+                    <div class="fw-semibold mb-1">Are you sure you want to sign out?</div>
+                    <div class="small text-muted">You will need to sign in again to access your member benefits.</div>
+                </div>
+                <div class="modal-footer border-0 justify-content-center gap-2 pb-4">
+                    <button type="button" class="btn btn-outline-secondary px-4"
+                            data-bs-dismiss="modal">
+                        Stay Signed In
+                    </button>
+                    <button type="button" class="btn px-4 text-white fw-semibold"
+                            style="background:linear-gradient(135deg, #003d5c, #1a6a8a);"
+                            onclick="document.getElementById('memberLogoutForm').submit()">
+                        <i class="fa-solid fa-right-from-bracket me-1"></i> Yes, Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
+    <script>
+        function showLogoutModal() {
+            new bootstrap.Modal(document.getElementById('logoutModal')).show();
+        }
+    </script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

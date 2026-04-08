@@ -5,48 +5,46 @@
 }
 
 <div class="mb-3">
-    <h2 class="h4 fw-bold mb-1">Businesses</h2>
-    <div class="small text-muted">Search participating businesses by name, city, or active offers.</div>
+    <h2 class="h4 fw-bold mb-1">Participating Businesses</h2>
+    <div class="small text-muted">Chamber members offering exclusive discounts.</div>
 </div>
 
 <div class="member-portal-card card mb-3">
-    <div class="card-body">
+    <div class="card-body p-3">
         <button class="btn btn-outline-secondary w-100 d-flex justify-content-between align-items-center"
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#businessFilterCollapse"
-                aria-expanded="false"
-                aria-controls="businessFilterCollapse">
+                aria-expanded="false">
             <span><i class="fa-solid fa-filter me-2"></i>Search & Filters</span>
             <i class="fa-solid fa-chevron-down"></i>
         </button>
-
         <div class="collapse mt-3" id="businessFilterCollapse">
             <form method="get" asp-action="Businesses">
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Search</label>
-                    <input name="searchString" value="@Model.SearchString" class="form-control" placeholder="Search business name" />
+                    <label class="form-label fw-semibold small">Search</label>
+                    <input name="searchString" value="@Model.SearchString"
+                           class="form-control" placeholder="Business name" />
                 </div>
-
                 <div class="mb-3">
-                    <label class="form-label fw-bold">City</label>
+                    <label class="form-label fw-semibold small">City</label>
                     <select name="city" asp-items="Model.CityList" class="form-select">
                         <option value="">All Cities</option>
                     </select>
                 </div>
-
                 <div class="form-check mb-3">
-                    <input name="activeOffersOnly" value="true" class="form-check-input" type="checkbox" @(Model.ActiveOffersOnly ? "checked" : null) />
-                    <label class="form-check-label fw-semibold">Has active offers only</label>
+                    <input name="activeOffersOnly" value="true" class="form-check-input"
+                           type="checkbox" @(Model.ActiveOffersOnly ? "checked" : null) />
+                    <label class="form-check-label small fw-semibold">
+                        Show businesses with active offers only
+                    </label>
                 </div>
-
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn member-portal-btn-primary">
                         <i class="fa-solid fa-magnifying-glass me-1"></i> Search
                     </button>
-
                     <a asp-action="Businesses" class="btn btn-outline-secondary">
-                        <i class="fa-solid fa-xmark me-1"></i> Clear Filters
+                        <i class="fa-solid fa-xmark me-1"></i> Clear
                     </a>
                 </div>
             </form>
@@ -54,13 +52,17 @@
     </div>
 </div>
 
-<div class="small text-muted mb-3">Results: @Model.ResultCount</div>
+<div class="small text-muted mb-3">
+    @Model.Businesses.Count() business@(Model.Businesses.Count() == 1 ? "" : "es") found
+</div>
 
 @if (!Model.Businesses.Any())
 {
     <div class="member-portal-card card">
-        <div class="card-body text-muted">
-            No participating businesses matched your filters.
+        <div class="card-body text-center py-4 text-muted">
+            <i class="fa-solid fa-store mb-2" style="font-size:2rem; opacity:0.3;"></i>
+            <div class="fw-semibold">No businesses found</div>
+            <div class="small">Try adjusting your filters.</div>
         </div>
     </div>
 }
@@ -69,30 +71,51 @@ else
     <div class="d-grid gap-3">
         @foreach (var item in Model.Businesses)
         {
-            <div class="member-portal-card card">
-                <div class="card-body">
-                    <div class="fw-bold">@item.BusinessName</div>
-                    <div class="small text-muted mb-2">@item.City</div>
-
-                    @if (!string.IsNullOrWhiteSpace(item.Phone))
-                    {
-                        <div class="small mb-1"><strong>Phone:</strong> @item.Phone</div>
-                    }
-
-                    @if (!string.IsNullOrWhiteSpace(item.Email))
-                    {
-                        <div class="small mb-2"><strong>Email:</strong> @item.Email</div>
-                    }
-
-                    <div class="small text-muted mb-3">Active Offers: @item.ActiveDiscountCount</div>
-
-                    <div class="d-grid">
-                        <a asp-action="Discounts"
-                           asp-route-businessMemberID="@item.BusinessMemberID"
-                           class="btn btn-outline-secondary">
-                            View Offers
-                        </a>
+            <div class="member-portal-card card border-0 shadow-sm">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <div class="fw-bold">@item.BusinessName</div>
+                        @if (item.ActiveDiscountCount > 0)
+                        {
+                            <span class="badge bg-success small">
+                                @item.ActiveDiscountCount offer@(item.ActiveDiscountCount == 1 ? "" : "s")
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-light text-muted border small">No active offers</span>
+                        }
                     </div>
+
+                    <div class="small text-muted mb-3">
+                        <i class="fa-solid fa-location-dot me-1"></i>@item.City
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap small mb-3">
+                        @if (!string.IsNullOrWhiteSpace(item.Phone))
+                        {
+                            <a href="tel:@item.Phone" class="text-decoration-none text-muted">
+                                <i class="fa-solid fa-phone me-1"></i>@item.Phone
+                            </a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Email))
+                        {
+                            <a href="mailto:@item.Email" class="text-decoration-none text-muted">
+                                <i class="fa-solid fa-envelope me-1"></i>@item.Email
+                            </a>
+                        }
+                    </div>
+
+                    @if (item.ActiveDiscountCount > 0)
+                    {
+                        <div class="d-grid">
+                            <a asp-action="Discounts"
+                               asp-route-businessMemberID="@item.BusinessMemberID"
+                               class="btn member-portal-btn-primary">
+                                <i class="fa-solid fa-tags me-1"></i> View Offers
+                            </a>
+                        </div>
+                    }
                 </div>
             </div>
         }

@@ -4,40 +4,59 @@
     ViewData["Title"] = "Member Login";
 }
 
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show py-2 mb-3" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
 <div class="text-center mb-4">
     <div class="auth-icon-wrap mb-3 mx-auto">
         <i class="fa-solid fa-id-card-clip"></i>
     </div>
     <h2 class="fw-bold text-notl-blue mb-1">Member Login</h2>
-    <div class="text-muted">Sign in to the Member App</div>
+    <div class="text-muted small">Sign in to access your Chamber member benefits</div>
 </div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger py-2 mb-3 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div asp-validation-summary="All" class="mb-0"></div>
+    </div>
+}
 
 <form asp-action="MemberLogin" method="post" novalidate>
     @Html.AntiForgeryToken()
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3"></div>
-    }
-
     <div class="mb-3">
         <label asp-for="Email" class="form-label fw-bold"></label>
-        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email" />
-        <span asp-validation-for="Email" class="text-danger"></span>
+        <input asp-for="Email" id="memberEmail" class="form-control form-control-lg"
+               placeholder="Enter your email" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="Password" class="form-label fw-bold"></label>
-        <input asp-for="Password" class="form-control form-control-lg" placeholder="Enter your password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
+        <div class="input-group">
+            <input asp-for="Password" id="memberPassword" type="password"
+                   class="form-control form-control-lg" placeholder="Enter your password"
+                   autocomplete="current-password" />
+            <button class="btn btn-outline-secondary" type="button" id="toggleMemberPw"
+                    tabindex="-1" aria-label="Show/hide password">
+                <i class="fa-regular fa-eye"></i>
+            </button>
+        </div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div class="form-check">
             <input asp-for="RememberMe" class="form-check-input" />
-            <label asp-for="RememberMe" class="form-check-label"></label>
+            <label asp-for="RememberMe" class="form-check-label small">Keep me signed in</label>
         </div>
-
         <a asp-action="ForgotPassword" asp-route-userType="member" class="small text-decoration-none">
             Forgot password?
         </a>
@@ -45,16 +64,42 @@
 
     <div class="d-grid mb-3">
         <button type="submit" class="btn btn-notl-blue btn-lg">
-            <i class="fa-solid fa-right-to-bracket me-2"></i>LOGIN
+            <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In
         </button>
     </div>
 
-    <div class="text-center small">
-        Need an account?
-        <a asp-action="MemberRegister">Register here</a>
+    <div class="d-grid mb-3">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="quickFillMember">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Demo: Fill Member Credentials
+        </button>
+    </div>
+
+    <div class="text-center small text-muted">
+        Don't have an account?
+        <a asp-action="MemberRegister" class="text-notl-blue fw-semibold">Register here</a>
     </div>
 </form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('toggleMemberPw')?.addEventListener('click', function () {
+            const pw = document.getElementById('memberPassword');
+            const icon = this.querySelector('i');
+            if (pw.type === 'password') {
+                pw.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pw.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        document.getElementById('quickFillMember')?.addEventListener('click', function () {
+            document.getElementById('memberEmail').value = 'member1@notlcc.local';
+            document.getElementById('memberPassword').value = 'Pa55w@rd';
+            this.innerHTML = '<i class="fa-solid fa-check me-1"></i> Credentials filled — click Sign In';
+            this.classList.replace('btn-outline-secondary', 'btn-outline-success');
+        });
+    </script>
 }

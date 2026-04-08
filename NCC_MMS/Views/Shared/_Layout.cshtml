@@ -11,6 +11,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 
     <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.18s ease;
+        }
+
+            body.page-ready {
+                opacity: 1;
+            }
+
         .layout-logo-wrap {
             height: 96px;
             display: flex;
@@ -21,8 +30,6 @@
         .layout-logo-img {
             height: 100%;
             width: auto;
-            background: none !important;
-            border: revert-layer !important;
             object-fit: contain;
         }
 
@@ -44,20 +51,18 @@
             align-items: center;
             justify-content: center;
             padding: 0;
-            border: 1px solid rgba(0, 61, 92, 0.14);
+            border: 1px solid rgba(0,61,92,0.14);
             background: #ffffff;
             color: var(--notl-blue);
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.08);
             transition: all 0.2s ease;
         }
 
-            .topbar-icon-btn:hover,
-            .topbar-icon-btn:focus {
-                background: linear-gradient(135deg, #ffffff 0%, #eef6fb 100%);
-                color: var(--notl-blue);
-                border-color: rgba(0, 61, 92, 0.22);
+            .topbar-icon-btn:hover {
+                background: linear-gradient(135deg,#ffffff 0%,#eef6fb 100%);
+                border-color: rgba(0,61,92,0.22);
                 transform: translateY(-1px);
-                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+                box-shadow: 0 12px 24px rgba(0,0,0,0.12);
             }
 
         .topbar-user-btn {
@@ -68,27 +73,25 @@
             align-items: center;
             justify-content: center;
             padding: 0 0.9rem;
-            border: 1px solid rgba(0, 61, 92, 0.14);
-            background: linear-gradient(135deg, #ffffff 0%, #f5fafc 100%);
+            border: 1px solid rgba(0,61,92,0.14);
+            background: linear-gradient(135deg,#ffffff 0%,#f5fafc 100%);
             color: var(--notl-blue);
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.08);
             transition: all 0.2s ease;
             gap: 0.5rem;
         }
 
-            .topbar-user-btn:hover,
-            .topbar-user-btn:focus {
-                color: var(--notl-blue);
-                border-color: rgba(0, 61, 92, 0.22);
+            .topbar-user-btn:hover {
+                border-color: rgba(0,61,92,0.22);
                 transform: translateY(-1px);
-                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+                box-shadow: 0 12px 24px rgba(0,0,0,0.12);
             }
 
         .topbar-user-initials {
             width: 30px;
             height: 30px;
             border-radius: 999px;
-            background: linear-gradient(135deg, var(--notl-blue) 0%, #2f7ea6 100%);
+            background: linear-gradient(135deg,var(--notl-blue) 0%,#2f7ea6 100%);
             color: #fff;
             display: inline-flex;
             align-items: center;
@@ -97,21 +100,8 @@
             font-weight: 700;
         }
 
-        .topbar-user-caret {
-            font-size: 0.8rem;
-            opacity: 0.8;
-        }
-
         .account-dropdown-menu {
             min-width: 270px;
-        }
-
-            .account-dropdown-menu .dropdown-item i {
-                width: 20px;
-            }
-
-        .logout-inline-form {
-            margin: 0;
         }
 
         .logout-inline-btn {
@@ -127,83 +117,36 @@
                 background-color: #f8f9fa;
             }
 
-        .account-user-label {
-            font-size: 0.78rem;
-            color: #6c757d;
+        .navbar-custom .nav-link {
+            padding-bottom: calc(1rem - 3px) !important;
+            border-bottom: 3px solid transparent;
         }
 
-        .account-user-email {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--notl-blue);
-            word-break: break-word;
+            .navbar-custom .nav-link.active-page {
+                color: #38bdf8 !important;
+                font-weight: 700;
+                border-bottom-color: #38bdf8;
+            }
+
+        .card, main > .alert {
+            animation: fadeSlideIn 0.2s ease both;
         }
 
-        @@media (max-width: 991.98px) {
-            .layout-logo-wrap {
-                height: 72px;
+        @@keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
             }
 
-            .navbar-custom .navbar-collapse {
-                padding: 0.75rem 1rem 1rem 1rem !important;
-            }
-
-            .navbar-custom .navbar-nav {
-                align-items: stretch !important;
-                width: 100%;
-            }
-
-            .navbar-custom .nav-item {
-                width: 100%;
-            }
-
-            .navbar-custom .navbar-nav .nav-link {
-                padding: 0.8rem 0.75rem !important;
-                white-space: normal;
-                border-bottom: 1px solid rgba(255,255,255,0.08);
-            }
-
-            .navbar-custom .d-flex.ms-auto {
-                width: 100%;
-                margin-top: 0.75rem;
-            }
-
-            .navbar-action-wrap {
-                width: 100%;
-                justify-content: flex-end;
-                gap: 0.6rem;
-            }
-
-            .account-dropdown-menu {
-                width: 100%;
-                min-width: 100%;
-            }
-        }
-
-        @@media (max-width: 575.98px) {
-            .layout-logo-wrap {
-                height: 60px;
-            }
-
-            .container.flex-grow-1 {
-                padding-left: 0.85rem;
-                padding-right: 0.85rem;
-            }
-
-            .toast-container {
-                width: 100%;
-                max-width: 100%;
-                padding: 0.75rem !important;
-            }
-
-            #notlToast,
-            #loadingToast {
-                width: 100%;
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
         }
     </style>
 </head>
-<body class="d-flex flex-column min-vh-100" style="background-color: #f4f7f9;">
+
+<body style="background-color: #f4f7f9;">
     @{
         string currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
         string currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
@@ -213,18 +156,12 @@
         bool isSales = User.IsInRole("Sales");
         bool isFinance = User.IsInRole("Finance");
         bool isManager = User.IsInRole("Manager");
+        bool isMember = User.IsInRole("Member");
 
         bool isStaffSecurity = isAdmin || isStaff || isSales || isFinance || isManager;
 
-        string currentUserEmail = User?.Identity?.IsAuthenticated == true
-        ? (User.Identity?.Name ?? "Signed In User")
-        : "";
-
-        string currentUserInitials = "U";
-        if (User?.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(currentUserEmail))
-        {
-            currentUserInitials = currentUserEmail.Substring(0, 1).ToUpper();
-        }
+        string currentUserEmail = User?.Identity?.IsAuthenticated == true ? (User.Identity?.Name ?? "") : "";
+        string currentUserInitials = !string.IsNullOrWhiteSpace(currentUserEmail) ? currentUserEmail.Substring(0, 1).ToUpper() : "U";
 
         bool canSeeDashboard = isStaffSecurity;
         bool canSeeMembers = isStaffSecurity;
@@ -234,6 +171,9 @@
         bool canSeeReports = isAdmin || isSales || isFinance || isManager;
         bool canSeeAnalytics = isAdmin || isFinance || isManager;
         bool canSeeHelp = isStaffSecurity;
+
+        string logoController = isStaffSecurity ? "Home" : (isMember ? "MemberPortal" : "Account");
+        string logoAction = isStaffSecurity ? "Index" : (isMember ? "Launch" : "StaffLogin");
     }
 
     <header>
@@ -241,7 +181,7 @@
             <div class="container-fluid p-0">
 
                 <a class="navbar-brand d-flex align-items-center p-0 m-0"
-                   asp-controller="Home" asp-action="Index">
+                   asp-controller="@logoController" asp-action="@logoAction">
                     <div class="layout-logo-wrap p-0">
                         <img src="~/images/notl_logo_jpg__1.jpg"
                              alt="NOTL Chamber logo"
@@ -249,12 +189,9 @@
                     </div>
                 </a>
 
-                <button class="navbar-toggler me-2"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#navbarNav"
-                        aria-controls="navbarNav"
-                        aria-expanded="false"
+                <button class="navbar-toggler me-2" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false"
                         aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -265,7 +202,7 @@
                         @if (canSeeDashboard)
                         {
                             <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Home" ? "text-info fw-bold border-bottom border-info" : "")"
+                                <a class="nav-link px-3 py-4 @(currentController == "Home" ? "active-page" : "")"
                                    asp-controller="Home" asp-action="Index">
                                     <i class="fas fa-th-large me-1"></i> Dashboard
                                 </a>
@@ -275,9 +212,9 @@
                         @if (canSeeMembers)
                         {
                             <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Member" ? "text-info fw-bold border-bottom border-info" : "")"
+                                <a class="nav-link px-3 py-4 @(currentController == "Member" ? "active-page" : "")"
                                    asp-controller="Member" asp-action="Index">
-                                    <i class="fas fa-users-cog me-1"></i> Member
+                                    <i class="fas fa-users-cog me-1"></i> Members
                                 </a>
                             </li>
                         }
@@ -285,9 +222,9 @@
                         @if (canSeeCategory)
                         {
                             <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Classifications" ? "text-info fw-bold border-bottom border-info" : "")"
+                                <a class="nav-link px-3 py-4 @(currentController == "Classifications" ? "active-page" : "")"
                                    asp-controller="Classifications" asp-action="Index">
-                                    <i class="fas fa-tags me-1"></i> Category
+                                    <i class="fas fa-tags me-1"></i> Categories
                                 </a>
                             </li>
                         }
@@ -295,9 +232,9 @@
                         @if (canSeeDiscount)
                         {
                             <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Discount" ? "text-info fw-bold border-bottom border-info" : "")"
+                                <a class="nav-link px-3 py-4 @(currentController == "Discount" ? "active-page" : "")"
                                    asp-controller="Discount" asp-action="Index">
-                                    <i class="fas fa-percent me-1"></i> Discount
+                                    <i class="fas fa-percent me-1"></i> Discounts
                                 </a>
                             </li>
                         }
@@ -305,7 +242,7 @@
                         @if (canSeeArchive)
                         {
                             <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Archive" ? "text-info fw-bold border-bottom border-info" : "")"
+                                <a class="nav-link px-3 py-4 @(currentController == "Archive" ? "active-page" : "")"
                                    asp-controller="Archive" asp-action="Index">
                                     <i class="fa-solid fa-box-archive me-1"></i> Archive
                                 </a>
@@ -315,7 +252,7 @@
                         @if (canSeeReports)
                         {
                             <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Reports" ? "text-info fw-bold border-bottom border-info" : "")"
+                                <a class="nav-link px-3 py-4 @(currentController == "Reports" ? "active-page" : "")"
                                    asp-controller="Reports" asp-action="Index">
                                     <i class="fa-solid fa-file-lines me-1"></i> Reports
                                 </a>
@@ -325,41 +262,39 @@
                         @if (canSeeAnalytics)
                         {
                             <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @(currentController == "Analytics" ? "text-info fw-bold border-bottom border-info" : "")"
+                                <a class="nav-link px-3 py-4 @(currentController == "Analytics" ? "active-page" : "")"
                                    asp-controller="Analytics" asp-action="Index">
                                     <i class="fa-solid fa-chart-column me-1"></i> Analytics
                                 </a>
                             </li>
                         }
-                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Member"))
-                        {
-                            var isPortalHome = (currentController == "MemberPortal" && currentAction == "Index") ? "text-info fw-bold border-bottom border-info" : "";
-                            var isPortalDiscounts = (currentController == "MemberPortal" && currentAction == "Discounts") ? "text-info fw-bold border-bottom border-info" : "";
 
+                        @if (isMember && !isStaffSecurity)
+                        {
                             <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @isPortalHome"
+                                <a class="nav-link px-3 py-4 @(currentController == "MemberPortal" && currentAction == "Index" ? "active-page" : "")"
                                    asp-controller="MemberPortal" asp-action="Index">
                                     <i class="fas fa-home me-1"></i> My Portal
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link px-3 py-4 @isPortalDiscounts"
+                                <a class="nav-link px-3 py-4 @(currentController == "MemberPortal" && currentAction == "Discounts" ? "active-page" : "")"
                                    asp-controller="MemberPortal" asp-action="Discounts">
-                                    <i class="fas fa-tags me-1"></i> Browse Discounts
+                                    <i class="fas fa-tags me-1"></i> Discounts
                                 </a>
                             </li>
                         }
+
                     </ul>
 
                     <div class="d-flex ms-auto">
                         <div class="navbar-action-wrap">
+
                             @if (canSeeHelp)
                             {
                                 <a class="topbar-icon-btn text-decoration-none"
                                    asp-controller="Help" asp-action="Index"
-                                   data-bs-toggle="tooltip"
-                                   title="Help and user guide"
-                                   aria-label="Help">
+                                   data-bs-toggle="tooltip" title="Help and user guide">
                                     <i class="fa-regular fa-circle-question"></i>
                                 </a>
                             }
@@ -370,20 +305,29 @@
                                     <button class="topbar-user-btn dropdown-toggle"
                                             type="button"
                                             data-bs-toggle="dropdown"
-                                            aria-expanded="false"
-                                            title="Account"
-                                            aria-label="Account">
+                                            aria-expanded="false">
                                         <span class="topbar-user-initials">@currentUserInitials</span>
-                                        <i class="fa-solid fa-chevron-down topbar-user-caret"></i>
+                                        <i class="fa-solid fa-chevron-down" style="font-size:0.75rem; opacity:0.7;"></i>
                                     </button>
 
-                                    <ul class="dropdown-menu dropdown-menu-end account-dropdown-menu">
+                                    <ul class="dropdown-menu dropdown-menu-end account-dropdown-menu shadow">
+
                                         <li class="px-3 py-2">
-                                            <div class="account-user-label">Signed in as</div>
-                                            <div class="account-user-email">@currentUserEmail</div>
-                                            @if (User.IsInRole("Member"))
+                                            <div class="text-muted" style="font-size:0.75rem;">Signed in as</div>
+                                            <div class="fw-bold text-notl-blue" style="font-size:0.88rem; word-break:break-word;">
+                                                @currentUserEmail
+                                            </div>
+                                            @if (isMember)
                                             {
-                                                <span class="badge bg-light text-dark border x-small mt-1">Chamber Member</span>
+                                                <span class="badge bg-light text-dark border mt-1" style="font-size:0.7rem;">
+                                                    Chamber Member
+                                                </span>
+                                            }
+                                            @if (isAdmin)
+                                            {
+                                                <span class="badge bg-danger text-white mt-1" style="font-size:0.7rem;">
+                                                    Admin
+                                                </span>
                                             }
                                         </li>
 
@@ -409,6 +353,7 @@
                                                     <i class="fa-solid fa-user-plus me-2"></i> Create Staff Account
                                                 </a>
                                             </li>
+                                            <li><hr class="dropdown-divider"></li>
                                         }
 
                                         @if (isStaffSecurity)
@@ -424,27 +369,29 @@
                                         <li><hr class="dropdown-divider"></li>
 
                                         <li>
-                                            @* This logout button now works for BOTH Staff and Members *@
-                                            <form asp-controller="Account" asp-action="StaffLogout" method="post" class="logout-inline-form">
+                                            <form asp-controller="Account" asp-action="StaffLogout"
+                                                  method="post" class="logout-inline-form m-0" id="staffLogoutForm">
                                                 @Html.AntiForgeryToken()
-                                                <button type="submit" class="logout-inline-btn">
-                                                    <i class="fa-solid fa-right-from-bracket me-2"></i> Logout
+                                                <button type="button" class="logout-inline-btn"
+                                                        onclick="showStaffLogoutConfirm()">
+                                                    <i class="fa-solid fa-right-from-bracket me-2 text-danger"></i>
+                                                    Logout
                                                 </button>
                                             </form>
                                         </li>
+
                                     </ul>
                                 </div>
                             }
+
                         </div>
                     </div>
-
-                    <div class="d-flex align-items-center pe-3"></div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container flex-grow-1">
+    <div class="container" style="min-height: calc(100vh - 200px);">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
@@ -463,7 +410,7 @@
         </div>
 
         <div id="loadingToast" class="toast notl-toast" role="alert" aria-live="polite" aria-atomic="true" data-bs-autohide="false">
-            <div class="toast-header text-white" style="background-color: var(--notl-blue); border-bottom: 4px solid var(--notl-sky);">
+            <div class="toast-header text-white" style="background-color:var(--notl-blue); border-bottom:4px solid var(--notl-sky);">
                 <div class="spinner-border spinner-border-sm me-2" role="status"></div>
                 <strong class="me-auto">System Processing</strong>
             </div>
@@ -498,8 +445,8 @@
     <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content shadow border-0">
-                <div class="modal-header text-white bg-dark" style="border-bottom: 4px solid var(--notl-blue);">
-                    <h5 class="modal-title uppercase fw-bold">
+                <div class="modal-header text-white bg-dark" style="border-bottom:4px solid var(--notl-blue);">
+                    <h5 class="modal-title fw-bold">
                         <i class="fa-solid fa-circle-question me-2 text-warning"></i> Confirm Action
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -579,5 +526,7 @@
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
+
+
 </body>
 </html>

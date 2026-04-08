@@ -21,7 +21,9 @@
         return "↕";
     }
 }
-
+@{
+    bool canRestoreDelete = User.IsInRole("Admin") || User.IsInRole("Finance");
+}
 <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
     <h1 class="page-title m-0">Archived Members</h1>
 </div>
@@ -196,39 +198,35 @@
                                     </td>
                                     <td class="text-end">
                                         <div class="action-group d-inline-flex gap-2 justify-content-end flex-wrap">
-                                            <a asp-action="Details"
-                                               asp-route-id="@m.ID"
+                                            <a asp-action="Details" asp-route-id="@m.ID"
                                                asp-route-returnURL="@currentUrl"
                                                class="btn btn-sm btn-outline-notl"
-                                               aria-label="View details"
-                                               data-bs-toggle="tooltip"
-                                               title="View Details">
-                                                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                                               data-bs-toggle="tooltip" title="View Details">
+                                                <i class="fa-solid fa-circle-info"></i>
                                             </a>
 
-                                            <button type="button"
-                                                    class="btn btn-sm btn-outline-notl"
-                                                    data-action="restore"
-                                                    data-id="@m.ID"
-                                                    data-name="@m.BusinessName"
-                                                    data-rowversion="@Convert.ToBase64String(m.RowVersion ?? Array.Empty<byte>())"
-                                                    aria-label="Restore Member"
-                                                    data-bs-toggle="tooltip"
-                                                    title="Restore to Active">
-                                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                                            </button>
+                                            @if (canRestoreDelete)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-notl"
+                                                        data-action="restore"
+                                                        data-id="@m.ID"
+                                                        data-name="@m.BusinessName"
+                                                        data-rowversion="@Convert.ToBase64String(m.RowVersion ?? Array.Empty<byte>())"
+                                                        data-bs-toggle="tooltip" title="Restore to Active">
+                                                    <i class="fa-solid fa-rotate-left"></i>
+                                                </button>
 
-                                            <button type="button"
-                                                    class="btn btn-sm btn-outline-danger-notl"
-                                                    data-action="delete"
-                                                    data-id="@m.ID"
-                                                    data-name="@m.BusinessName"
-                                                    data-rowversion="@Convert.ToBase64String(m.RowVersion ?? Array.Empty<byte>())"
-                                                    aria-label="Delete Permanently"
-                                                    data-bs-toggle="tooltip"
-                                                    title="Delete Permanently">
-                                                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                                            </button>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-danger-notl"
+                                                        data-action="delete"
+                                                        data-id="@m.ID"
+                                                        data-name="@m.BusinessName"
+                                                        data-rowversion="@Convert.ToBase64String(m.RowVersion ?? Array.Empty<byte>())"
+                                                        data-bs-toggle="tooltip" title="Delete Permanently">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </button>
+                                            }
                                         </div>
                                     </td>
                                 </tr>
@@ -244,35 +242,37 @@
         </div>
     </div>
 </form>
+@if (canRestoreDelete)
+{
+    <div class="card shadow-sm border-0 my-3">
+        <div class="card-body">
+            <form asp-action="Bulk" method="post" id="bulkForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnURL" value="@currentUrl" />
 
-<div class="card shadow-sm border-0 my-3">
-    <div class="card-body">
-        <form asp-action="Bulk" method="post" id="bulkForm">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="returnURL" value="@currentUrl" />
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-3">
+                        <label for="bulkAction" class="form-label fw-bold mb-0 text-notl-blue">Bulk action</label>
+                    </div>
+                    <div class="col-md-5">
+                        <select class="form-select" name="bulkAction" id="bulkAction">
+                            <option value="">Select...</option>
+                            <option value="Restore">Restore (to Active)</option>
+                            <option value="Delete">Delete permanently</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <button type="button" class="btn btn-notl-blue w-100 w-md-auto" onclick="confirmBulkAction()">
+                            Apply to Selected
+                        </button>
+                    </div>
+                </div>
 
-            <div class="row g-2 align-items-center">
-                <div class="col-md-3">
-                    <label for="bulkAction" class="form-label fw-bold mb-0 text-notl-blue">Bulk action</label>
-                </div>
-                <div class="col-md-5">
-                    <select class="form-select" name="bulkAction" id="bulkAction">
-                        <option value="">Select...</option>
-                        <option value="Restore">Restore (to Active)</option>
-                        <option value="Delete">Delete permanently</option>
-                    </select>
-                </div>
-                <div class="col-md-4 text-md-end">
-                    <button type="button" class="btn btn-notl-blue w-100 w-md-auto" onclick="confirmBulkAction()">
-                        Apply to Selected
-                    </button>
-                </div>
-            </div>
-
-            <div id="bulkHiddenIds"></div>
-        </form>
+                <div id="bulkHiddenIds"></div>
+            </form>
+        </div>
     </div>
-</div>
+}
 
 <div class="modal fade" id="restoreModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

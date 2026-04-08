@@ -4,22 +4,44 @@
     ViewData["Title"] = "Membership Status";
 }
 
-<div class="member-portal-card card">
-    <div class="card-body">
-        <div class="small text-muted">Membership Status</div>
-        <h2 class="h4 fw-bold mb-3">@Model.BusinessName</h2>
+<div class="mb-3">
+    <h2 class="h4 fw-bold mb-1">Membership Status</h2>
+    <div class="small text-muted">Your current Chamber membership details.</div>
+</div>
 
-        <div class="mb-2">
-            <strong>Status:</strong>
-            <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary")">@Model.StatusName</span>
+<div class="member-portal-card card border-0 shadow-sm mb-3">
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+                <div class="small text-muted mb-1">Business Name</div>
+                <div class="fw-bold fs-5">@Model.BusinessName</div>
+            </div>
+            <span class="badge @(Model.IsActive ? "bg-success" : "bg-secondary") px-3 py-2">
+                @Model.StatusName
+            </span>
         </div>
 
-        <div class="mb-3">
-            <strong>Renewal Date:</strong> @Model.RenewalDate.ToString("yyyy-MM-dd")
+        <div class="p-3 rounded mb-3" style="background:#f8f9fa;">
+            <div class="small text-muted mb-1">Renewal Date</div>
+            <div class="fw-semibold">
+                <i class="fa-regular fa-calendar me-1"></i>
+                @Model.RenewalDate.ToString("MMMM dd, yyyy")
+            </div>
         </div>
 
-        <div class="alert @(Model.IsActive ? "alert-success" : "alert-warning") mb-0">
+        <div class="alert @(Model.IsActive ? "alert-success" : "alert-warning") border-0 mb-0">
+            <i class="fa-solid @(Model.IsActive ? "fa-circle-check" : "fa-triangle-exclamation") me-2"></i>
             @Model.StatusMessage
         </div>
     </div>
 </div>
+
+@if (!Model.IsActive)
+{
+    <div class="card border-0 shadow-sm p-3 text-center small text-muted">
+        <i class="fa-solid fa-phone mb-2 text-notl-blue" style="font-size:1.4rem;"></i>
+        <div class="fw-semibold mb-1">Need help?</div>
+        <div>Contact the Chamber of Commerce to renew or confirm your membership status.</div>
+    </div>
+}

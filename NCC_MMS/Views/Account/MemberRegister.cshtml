@@ -1,55 +1,114 @@
 ﻿@model NCC_MMS.ViewModels.MemberRegisterVM
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = "Member Register";
+    ViewData["Title"] = "Member Registration";
 }
 
 <div class="text-center mb-4">
     <div class="auth-icon-wrap mb-3 mx-auto">
         <i class="fa-solid fa-user-plus"></i>
     </div>
-    <h2 class="fw-bold text-notl-blue mb-1">Member Registration</h2>
-    <div class="text-muted">Create your Member App login</div>
+    <h2 class="fw-bold text-notl-blue mb-1">Create Member Account</h2>
+    <div class="text-muted small">Register to access Chamber member discounts</div>
 </div>
 
 <form asp-action="MemberRegister" method="post" novalidate>
     @Html.AntiForgeryToken()
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div asp-validation-summary="All" class="alert alert-danger py-2 mb-3"></div>
-    }
+<div class="alert alert-info border-0 shadow-sm mb-4 py-3" style="background-color:#eef6fb;">
+    <div class="fw-bold mb-2 text-notl-blue">
+        <i class="fa-solid fa-circle-info me-1"></i> How registration works
+    </div>
+    <ol class="mb-0 small ps-3">
+        <li class="mb-1">Create your login below using your business email.</li>
+        <li class="mb-1">Chamber staff will link your account to your membership record.</li>
+        <li>Once linked, you can access discounts and member benefits.</li>
+    </ol>
+</div>
+
+<div class="alert alert-warning border-0 shadow-sm mb-4 py-2 small">
+    <i class="fa-solid fa-clock me-1"></i>
+    <strong>Staff approval required.</strong>
+    Your account will need to be linked by Chamber staff before full access is available.
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger py-2 mb-3 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div asp-validation-summary="All" class="mb-0"></div>
+    </div>
+}
+</form>
+<form asp-action="MemberRegister" method="post" novalidate>
+    @Html.AntiForgeryToken()
 
     <div class="mb-3">
         <label asp-for="Email" class="form-label fw-bold"></label>
-        <input asp-for="Email" class="form-control form-control-lg" placeholder="Enter your email" />
-        <span asp-validation-for="Email" class="text-danger"></span>
+        <input asp-for="Email" class="form-control form-control-lg"
+               placeholder="Enter your business email" autocomplete="email" />
+        <div class="form-text">Use the email address associated with your chamber membership.</div>
+        <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="Password" class="form-label fw-bold"></label>
-        <input asp-for="Password" class="form-control form-control-lg" placeholder="Create a password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
+        <div class="input-group">
+            <input asp-for="Password" id="regPassword" type="password"
+                   class="form-control form-control-lg" placeholder="Create a password"
+                   autocomplete="new-password" />
+            <button class="btn btn-outline-secondary" type="button" id="toggleRegPw"
+                    tabindex="-1" aria-label="Show/hide password">
+                <i class="fa-regular fa-eye"></i>
+            </button>
+        </div>
+        <div class="form-text">Min. 8 characters with uppercase, lowercase, number, and symbol.</div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
 
     <div class="mb-4">
         <label asp-for="ConfirmPassword" class="form-label fw-bold"></label>
-        <input asp-for="ConfirmPassword" class="form-control form-control-lg" placeholder="Confirm your password" />
-        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        <div class="input-group">
+            <input asp-for="ConfirmPassword" id="regConfirm" type="password"
+                   class="form-control form-control-lg" placeholder="Confirm your password"
+                   autocomplete="new-password" />
+            <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPw"
+                    tabindex="-1" aria-label="Show/hide password">
+                <i class="fa-regular fa-eye"></i>
+            </button>
+        </div>
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
     </div>
 
     <div class="d-grid mb-3">
         <button type="submit" class="btn btn-notl-blue btn-lg">
-            <i class="fa-solid fa-circle-check me-2"></i>REGISTER
+            <i class="fa-solid fa-circle-check me-2"></i>CREATE ACCOUNT
         </button>
     </div>
 
-    <div class="text-center small">
+    <div class="text-center small text-muted">
         Already have an account?
-        <a asp-action="MemberLogin">Login here</a>
+        <a asp-action="MemberLogin" class="text-notl-blue fw-semibold">Sign in here</a>
     </div>
 </form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePw(inputId, btnId) {
+            document.getElementById(btnId)?.addEventListener('click', function () {
+                const inp = document.getElementById(inputId);
+                const icon = this.querySelector('i');
+                if (inp.type === 'password') {
+                    inp.type = 'text';
+                    icon.classList.replace('fa-eye', 'fa-eye-slash');
+                } else {
+                    inp.type = 'password';
+                    icon.classList.replace('fa-eye-slash', 'fa-eye');
+                }
+            });
+        }
+        togglePw('regPassword', 'toggleRegPw');
+        togglePw('regConfirm', 'toggleConfirmPw');
+    </script>
 }

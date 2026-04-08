@@ -72,6 +72,14 @@ namespace NCC_MMS.Data
                 role: SystemRoles.Staff,
                 firstName: "General",
                 lastName: "Staff");
+
+            await EnsureUserAsync(
+    userManager,
+    email: "demo.member@notlcc.local",
+    password: "Pa55w@rd",
+    role: SystemRoles.Member,
+    firstName: "Demo",
+    lastName: "Member");
         }
 
         private static async Task EnsureUserAsync(

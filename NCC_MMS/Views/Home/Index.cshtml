@@ -15,11 +15,8 @@
 }
 
 <div class="d-flex align-items-center justify-content-between mb-4">
-    <div>
-        <h1 class="page-title m-0">Dashboard</h1>
-    </div>
+    <h1 class="page-title m-0">Dashboard</h1>
 </div>
-
 
 <div class="row g-3 mb-4">
     <div class="col-md-6 col-xl-2">
@@ -32,7 +29,6 @@
             </div>
         </a>
     </div>
-
     <div class="col-md-6 col-xl-2">
         <a asp-controller="Member" asp-action="Index" asp-route-statusID="@activeId" class="text-decoration-none">
             <div class="card shadow-sm border-0 h-100 border-start border-4 border-success dashboard-card">
@@ -43,7 +39,6 @@
             </div>
         </a>
     </div>
-
     <div class="col-md-6 col-xl-2">
         <a asp-controller="Member" asp-action="Index" asp-route-statusID="@pendingId" class="text-decoration-none">
             <div class="card shadow-sm border-0 h-100 border-start border-4 border-warning dashboard-card">
@@ -54,7 +49,6 @@
             </div>
         </a>
     </div>
-
     <div class="col-md-6 col-xl-2">
         <a asp-controller="Member" asp-action="Index" asp-route-statusID="@expiredId" class="text-decoration-none">
             <div class="card shadow-sm border-0 h-100 border-start border-4 border-danger dashboard-card">
@@ -65,10 +59,10 @@
             </div>
         </a>
     </div>
-
     <div class="col-md-6 col-xl-2">
         <a asp-controller="Member" asp-action="Index" asp-route-statusID="@cancelledId" class="text-decoration-none">
-            <div class="card shadow-sm border-0 h-100 border-start border-4 dashboard-card" style="border-color:#fdba74 !important;">
+            <div class="card shadow-sm border-0 h-100 border-start border-4 dashboard-card"
+                 style="border-color:#fdba74 !important;">
                 <div class="card-body">
                     <div class="text-muted small text-uppercase fw-bold">Cancelled</div>
                     <div class="display-6 fw-bold" style="color:#c2410c;">@Model.CancelledMembers</div>
@@ -76,7 +70,6 @@
             </div>
         </a>
     </div>
-
     <div class="col-md-6 col-xl-2">
         <a asp-controller="Archive" asp-action="Index" class="text-decoration-none">
             <div class="card shadow-sm border-0 h-100 border-start border-4 border-secondary dashboard-card">
@@ -95,8 +88,7 @@
         <div class="row g-3">
             <div class="col-md-4">
                 <a asp-controller="Member" asp-action="Index"
-                   asp-route-renewalFrom="@today"
-                   asp-route-renewalTo="@in30"
+                   asp-route-renewalFrom="@today" asp-route-renewalTo="@in30"
                    class="text-decoration-none">
                     <div class="p-3 rounded border bg-light h-100 dashboard-card">
                         <div class="text-muted small text-uppercase fw-bold">Due in 30 Days</div>
@@ -106,8 +98,7 @@
             </div>
             <div class="col-md-4">
                 <a asp-controller="Member" asp-action="Index"
-                   asp-route-renewalFrom="@today"
-                   asp-route-renewalTo="@in60"
+                   asp-route-renewalFrom="@today" asp-route-renewalTo="@in60"
                    class="text-decoration-none">
                     <div class="p-3 rounded border bg-light h-100 dashboard-card">
                         <div class="text-muted small text-uppercase fw-bold">Due in 60 Days</div>
@@ -117,8 +108,7 @@
             </div>
             <div class="col-md-4">
                 <a asp-controller="Member" asp-action="Index"
-                   asp-route-renewalFrom="@today"
-                   asp-route-renewalTo="@in90"
+                   asp-route-renewalFrom="@today" asp-route-renewalTo="@in90"
                    class="text-decoration-none">
                     <div class="p-3 rounded border bg-light h-100 dashboard-card">
                         <div class="text-muted small text-uppercase fw-bold">Due in 90 Days</div>
@@ -135,7 +125,8 @@
         <div class="card shadow-sm border-0 h-100">
             <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
                 <span>Recent Members</span>
-                <a asp-controller="Member" asp-action="Index" class="btn btn-sm btn-outline-secondary">View All</a>
+                <a asp-controller="Member" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary">View All</a>
             </div>
             <div class="card-body">
                 @if (!Model.RecentMembers.Any())
@@ -148,8 +139,8 @@
                         @foreach (var member in Model.RecentMembers)
                         {
                             var primary = member.Contacts?.OrderBy(c => c.ID).FirstOrDefault();
-
-                            <a asp-controller="Member" asp-action="Details" asp-route-id="@member.ID" class="list-group-item list-group-item-action px-0">
+                            <a asp-controller="Member" asp-action="Details" asp-route-id="@member.ID"
+                               class="list-group-item list-group-item-action px-0">
                                 <div class="d-flex justify-content-between gap-3">
                                     <div>
                                         <div class="fw-bold text-notl-blue">@member.BusinessName</div>
@@ -159,9 +150,8 @@
                                             <div class="small">@primary.Summary</div>
                                         }
                                     </div>
-                                    <div class="text-end small text-muted">
-                                        Joined<br />
-                                        @member.DateJoined.ToString("yyyy-MM-dd")
+                                    <div class="text-end small text-muted text-nowrap">
+                                        Joined<br />@member.DateJoined.ToString("yyyy-MM-dd")
                                     </div>
                                 </div>
                             </a>
@@ -175,8 +165,23 @@
     <div class="col-lg-6">
         <div class="card shadow-sm border-0 h-100">
             <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
-                <span>Recent Discount Activity</span>
-                <a asp-controller="Discount" asp-action="Index" class="btn btn-sm btn-outline-secondary">View All</a>
+                <span>
+                    Recent Discount Activity
+                    @{
+                        int activeOffers = Model.RecentDiscountOffers.Count(d => d.IsActive);
+                        int inactiveOffers = Model.RecentDiscountOffers.Count(d => !d.IsActive);
+                    }
+                    @if (activeOffers > 0)
+                    {
+                        <span class="badge bg-success ms-2">@activeOffers active</span>
+                    }
+                    @if (inactiveOffers > 0)
+                    {
+                        <span class="badge bg-secondary ms-1">@inactiveOffers inactive</span>
+                    }
+                </span>
+                <a asp-controller="Discount" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary">View All</a>
             </div>
             <div class="card-body">
                 @if (!Model.RecentDiscountOffers.Any())
@@ -188,16 +193,46 @@
                     <div class="list-group list-group-flush">
                         @foreach (var offer in Model.RecentDiscountOffers)
                         {
-                            <a asp-controller="Discount" asp-action="Details" asp-route-id="@offer.ID" class="list-group-item list-group-item-action px-0">
-                                <div class="d-flex justify-content-between gap-3">
+                            <a asp-controller="Discount" asp-action="Details" asp-route-id="@offer.ID"
+                               class="list-group-item list-group-item-action px-0 @(!offer.IsActive ? "opacity-75" : "")">
+                                <div class="d-flex justify-content-between gap-3 align-items-start">
                                     <div>
                                         <div class="fw-bold text-notl-blue">@offer.Title</div>
-                                        <div class="small text-muted">@(offer.OfferingMember?.BusinessName ?? "-")</div>
+                                        <div class="small text-muted">
+                                            @(offer.OfferingMember?.BusinessName ?? "-")
+                                        </div>
+                                        @if (!offer.IsActive && offer.EndDate.HasValue)
+                                        {
+                                            <div class="small text-danger">
+                                                <i class="fa-solid fa-clock-rotate-left me-1"></i>
+                                                Ended @offer.EndDate.Value.ToString("MMM d, yyyy")
+                                            </div>
+                                        }
+                                        else if (offer.IsActive && offer.EndDate.HasValue)
+                                        {
+                                            <div class="small text-muted">
+                                                <i class="fa-regular fa-calendar me-1"></i>
+                                                Expires @offer.EndDate.Value.ToString("MMM d, yyyy")
+                                            </div>
+                                        }
+                                        else if (offer.IsActive && !offer.EndDate.HasValue)
+                                        {
+                                            <div class="small text-muted">No expiry date</div>
+                                        }
                                     </div>
-                                    <div class="text-end">
-                                        <span class="status-chip @(offer.IsActive ? "status-active" : "status-default")">
-                                            @(offer.IsActive ? "Active" : "Inactive")
-                                        </span>
+                                    <div class="text-end flex-shrink-0">
+                                        @if (offer.IsActive)
+                                        {
+                                            <span class="badge rounded-pill bg-success">
+                                                <i class="fa-solid fa-circle-check me-1"></i>Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill bg-secondary">
+                                                <i class="fa-solid fa-circle-xmark me-1"></i>Inactive
+                                            </span>
+                                        }
                                     </div>
                                 </div>
                             </a>
@@ -211,7 +246,7 @@
 
 <style>
     .dashboard-card {
-        transition: all 0.2s ease;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
 
         .dashboard-card:hover {
