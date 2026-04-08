@@ -3,95 +3,191 @@
     ViewData["Title"] = "Member Portal Mapping";
 }
 
-<div class="container py-4">
-    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
-        <h1 class="page-title m-0">Member Portal Mapping</h1>
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <h1 class="page-title m-0">Member Portal Mapping</h1>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger shadow-sm border-0 mb-4">
+        <div class="fw-bold mb-1">Please fix the following:</div>
+        <div asp-validation-summary="All" class="mb-0"></div>
     </div>
+}
 
-    @if (!ViewData.ModelState.IsValid)
-    {
-        <div class="alert alert-danger shadow-sm border-0">
-            <div class="fw-bold mb-1">Please fix the following:</div>
-            <div asp-validation-summary="All" class="mb-0"></div>
+@if (Model.PendingRequestCount > 0)
+{
+    <div class="card border-0 shadow-sm mb-4" style="border-left: 4px solid #f59e0b !important;">
+        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+            <span>
+                <i class="fa-solid fa-clock me-2 text-warning"></i>
+                Pending Portal Access Requests
+            </span>
+            <span class="badge bg-warning text-dark">@Model.PendingRequestCount pending</span>
         </div>
-    }
+        <div class="card-body p-0">
+            <table class="table mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Business Claimed</th>
+                        <th>Registered Email</th>
+                        <th>Registered On</th>
+                        <th>Member Status</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.ExistingMappings.Where(r => r.PendingRequestEmail != null))
+                    {
+                        <tr class="table-warning">
+                            <td class="fw-semibold">@row.BusinessName</td>
+                            <td>
+                                <i class="fa-solid fa-envelope me-1 text-muted"></i>
+                                @row.PendingRequestEmail
+                            </td>
+                            <td class="small text-muted">
+                                @(row.PendingRequestDate?.ToString("MMM dd, yyyy h:mm tt") ?? "-")
+                            </td>
+                            <td>
+                                <span class="status-chip @(row.StatusName == "Active" ? "status-active" : row.StatusName == "Pending" ? "status-pending" : row.StatusName == "Expired" ? "status-expired" : row.StatusName == "Archived" ? "status-archived" : row.StatusName == "Cancelled" ? "status-cancelled" : "status-default")">
+                                    @row.StatusName
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex gap-2 justify-content-center">
+                                    <form asp-action="ApproveRequest" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@row.PendingRequestUserId" />
+                                        <input type="hidden" name="memberId" value="@row.MemberID" />
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="fa-solid fa-check me-1"></i> Approve
+                                        </button>
+                                    </form>
+                                    <form asp-action="RejectRequest" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@row.PendingRequestUserId" />
+                                        <input type="hidden" name="memberId" value="@row.MemberID" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger-notl">
+                                            <i class="fa-solid fa-xmark me-1"></i> Reject
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
 
-    <div class="industrial-panel p-4 mb-4">
-        <div class="row g-3">
-            <div class="col-lg-5">
-                <label asp-for="MemberID" class="form-label fw-bold"></label>
-                <select form="mappingForm" asp-for="MemberID" asp-items="Model.MemberList" class="form-select">
+<div class="industrial-panel p-3 p-md-4 mb-4">
+    <h5 class="fw-bold mb-3">
+        <i class="fa-solid fa-link me-2 text-notl-blue"></i>
+        Assign Portal Access
+    </h5>
+
+    <form id="mappingForm" asp-action="Index" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-lg-5">
+                <label asp-for="MemberID" class="form-label fw-semibold">Member Business</label>
+                <select asp-for="MemberID" asp-items="Model.MemberList" class="form-select">
                     <option value="">Select Member</option>
                 </select>
             </div>
 
-            <div class="col-lg-5">
-                <label asp-for="IdentityUserId" class="form-label fw-bold"></label>
-                <select form="mappingForm" asp-for="IdentityUserId" asp-items="Model.UserList" class="form-select">
+            <div class="col-12 col-lg-5">
+                <label asp-for="IdentityUserId" class="form-label fw-semibold">Portal User Account</label>
+                <select asp-for="IdentityUserId" asp-items="Model.UserList" class="form-select">
                     <option value="">Select Member Portal User</option>
                 </select>
+                <div class="form-text">Only registered member accounts are shown.</div>
             </div>
 
-            <div class="col-lg-2 d-flex align-items-end">
+            <div class="col-12 col-lg-2 d-flex align-items-end">
                 <div class="form-check mb-2">
-                    <input form="mappingForm" asp-for="PortalAccessEnabled" class="form-check-input" />
-                    <label asp-for="PortalAccessEnabled" class="form-check-label"></label>
+                    <input asp-for="PortalAccessEnabled" class="form-check-input" />
+                    <label asp-for="PortalAccessEnabled" class="form-check-label fw-semibold">Enable Access</label>
                 </div>
             </div>
         </div>
 
-        <form id="mappingForm" asp-action="Index" method="post" class="mt-4 d-flex flex-wrap gap-2">
-            @Html.AntiForgeryToken()
+        <div class="d-flex flex-wrap gap-2">
             <button type="submit" name="actionButton" value="Save" class="btn btn-notl-blue">
                 <i class="fa-solid fa-link me-2"></i>Save Mapping
             </button>
             <button type="submit" name="actionButton" value="Clear" class="btn btn-outline-danger-notl">
                 <i class="fa-solid fa-link-slash me-2"></i>Clear Mapping
             </button>
-        </form>
+        </div>
+    </form>
+</div>
+
+<div class="industrial-panel overflow-hidden">
+    <div class="p-3 border-bottom bg-light fw-bold d-flex justify-content-between align-items-center">
+        <span>All Member Portal Mappings</span>
+        <span class="badge bg-light text-dark border">@Model.ExistingMappings.Count() total</span>
     </div>
 
-    <div class="industrial-panel overflow-hidden">
-        <div class="p-3 border-bottom bg-light fw-bold">
-            Existing Member Portal Mappings
-        </div>
-
-        <div class="page-table-wrap">
-            <table class="table mb-0 align-middle">
-                <thead class="table-light">
+    <div class="page-table-wrap">
+        <table class="table mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Business</th>
+                    <th>Status</th>
+                    <th>Portal User</th>
+                    <th class="text-center">Access</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.ExistingMappings.Any())
+                {
                     <tr>
-                        <th>Business</th>
-                        <th>Status</th>
-                        <th>Portal User</th>
-                        <th>Portal Access</th>
+                        <td colspan="4" class="text-muted py-3">No members found.</td>
                     </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.ExistingMappings.Any())
+                }
+                else
+                {
+                    foreach (var row in Model.ExistingMappings)
                     {
-                        <tr>
-                            <td colspan="4" class="text-muted">No members found.</td>
-                        </tr>
-                    }
-                    else
-                    {
-                        foreach (var row in Model.ExistingMappings)
-                        {
-                            <tr>
-                                <td class="fw-semibold">@row.BusinessName</td>
-                                <td>
-                                    <span class="status-chip
-                                                @(row.StatusName == "Active" ? "status-active" :
-                                                                                    row.StatusName == "Pending" ? "status-pending" :
-                                                                                    row.StatusName == "Expired" ? "status-expired" :
-                                                                                    row.StatusName == "Archived" ? "status-archived" :
-                                                                                    row.StatusName == "Cancelled" ? "status-cancelled" : "status-default")">
-                                @row.StatusName
-                            </span>
-                        </td>
-                        <td>@(string.IsNullOrWhiteSpace(row.IdentityUserEmail) ? "-" : row.IdentityUserEmail)</td>
-                        <td>
-                            @if (row.PortalAccessEnabled)
+                        <tr class="@(row.PendingRequestEmail != null ? "table-warning" : "")">
+                            <td class="fw-semibold">
+                                @row.BusinessName
+                                @if (row.PendingRequestEmail != null)
+                                {
+                                    <div class="small text-warning-emphasis">
+                                        <i class="fa-solid fa-clock me-1"></i>Pending activation
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <span class="status-chip @(row.StatusName == "Active" ? "status-active" : row.StatusName == "Pending" ? "status-pending" : row.StatusName == "Expired" ? "status-expired" : row.StatusName == "Archived" ? "status-archived" : row.StatusName == "Cancelled" ? "status-cancelled" : "status-default")">
+                                    @row.StatusName
+                                </span>
+                            </td>
+                            <td class="small">
+                                @if (!string.IsNullOrWhiteSpace(row.IdentityUserEmail))
+                                {
+                                    @row.IdentityUserEmail
+                                }
+                                else if (row.PendingRequestEmail != null)
+                                {
+                                    <span class="text-warning-emphasis fw-semibold">
+                                        <i class="fa-solid fa-hourglass-half me-1"></i>@row.PendingRequestEmail
+                                    </span>
+                                    <div class="small text-muted">Registered — awaiting approval</div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Not linked</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (!string.IsNullOrWhiteSpace(row.IdentityUserEmail))
+                                {
+                                    @if (row.PortalAccessEnabled)
                                     {
                                         <span class="badge bg-success">Enabled</span>
                                     }
@@ -99,12 +195,22 @@
                                     {
                                         <span class="badge bg-secondary">Disabled</span>
                                     }
-                                </td>
-                            </tr>
-                        }
+                                }
+                                else if (row.PendingRequestEmail != null)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fa-solid fa-bell me-1"></i>Action needed
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">-</span>
+                                }
+                            </td>
+                        </tr>
                     }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
     </div>
 </div>

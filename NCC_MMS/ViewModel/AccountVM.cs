@@ -38,13 +38,18 @@ namespace NCC_MMS.ViewModels
     public class MemberRegisterVM
     {
         [Required]
-        [Display(Name = "Business / Member Email")]
+        [Display(Name = "Your Business")]
+        public int? MemberID { get; set; }
+
+        public SelectList? MemberList { get; set; }
+
+        [Required]
+        [Display(Name = "Business Email Address")]
         [EmailAddress]
         public string Email { get; set; } = "";
 
-
         [Required]
-        [StringLength(100, ErrorMessage = "The password must be at least {2} characters long, contain an uppercase letter, a digit, and a special character.", MinimumLength = 8)]
+        [StringLength(100, ErrorMessage = "The password must be at least {2} characters long.", MinimumLength = 8)]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
         [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$",
@@ -56,7 +61,6 @@ namespace NCC_MMS.ViewModels
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
         public string ConfirmPassword { get; set; } = "";
     }
-
     public class StaffCreateVM
     {
         [Required]

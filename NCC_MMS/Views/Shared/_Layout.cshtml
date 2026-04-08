@@ -509,13 +509,13 @@
             var successMsg = document.getElementById("successTrigger")?.value;
             var errorMsg   = document.getElementById("errorTrigger")?.value;
 
-            if (successMsg && successMsg.trim() !== "") {
-                document.getElementById("feedbackTitle").innerText = "Success";
-                document.getElementById("feedbackMessage").innerHTML = successMsg;
-                document.getElementById("feedbackHeader").className = "modal-header text-white bg-success";
-                document.getElementById("feedbackIcon").className = "fa-solid fa-circle-check me-2";
-                new bootstrap.Modal(document.getElementById('feedbackModal')).show();
-            }
+        if (successMsg && successMsg.trim() !== "") {
+            document.getElementById('toastHeader').className = "toast-header text-white bg-success";
+            document.getElementById('toastTitle').innerText = "Success";
+            document.getElementById('toastMessage').innerText = successMsg;
+            document.getElementById('toastIcon').className = "fa-solid fa-circle-check me-2";
+            new bootstrap.Toast(document.getElementById('notlToast')).show();
+        }
 
             if (errorMsg && errorMsg.trim() !== "") {
                 document.getElementById('toastHeader').className = "toast-header text-white bg-danger";

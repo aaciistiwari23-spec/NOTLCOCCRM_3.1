@@ -152,10 +152,10 @@
             </div>
         </div>
 
-        <div class="industrial-panel">
-            <div class="table-responsive page-table-wrap">
-                <table class="table table-hover align-middle mb-0">
-                    <caption class="visually-hidden">List of Chamber Members</caption>
+            <div class="industrial-panel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" style="min-width: 1000px;">
+                        <caption class="visually-hidden">List of Chamber Members</caption>
                     <thead class="table-light">
                         <tr>
                             <th scope="col">
@@ -183,11 +183,11 @@
                                     Status <span class="ms-1">@SortIcon("Status")</span>
                                 </button>
                             </th>
-                            <th scope="col">
-                                <button type="submit" name="actionButton" value="Category" class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue">
-                                    Category <span class="ms-1" aria-hidden="true">@SortIcon("Category")</span>
-                                </button>
-                            </th>
+                                <th scope="col">
+                                    <button type="submit" name="actionButton" value="Category" class="btn btn-link text-decoration-none fw-bold p-0 text-notl-blue">
+                                        Category <span class="ms-1" aria-hidden="true">@SortIcon("Category")</span>
+                                    </button>
+                                </th>
                             <th scope="col" class="text-center fw-bold text-notl-blue">Actions</th>
                         </tr>
                     </thead>
@@ -247,8 +247,8 @@
                                             @item.MembershipStatus?.Name
                                         </span>
                                     </td>
-                                    <td>
-                                        @foreach (var c in item.MemberClassifications
+                                        <td style="min-width:180px; max-width:220px;">
+                                            @foreach (var c in item.MemberClassifications
                                                                         .OrderBy(x => x.MembershipSubCategory.MembershipCategory.Name)
                                                                         .ThenBy(x => x.MembershipSubCategory.Name))
                                         {

@@ -59,6 +59,7 @@ namespace NCC_MMS.Controllers
                 .Select(m =>
                 {
                     var linkedUser = memberUsers.FirstOrDefault(u => u.Id == m.IdentityUserId);
+                    var requestingUser = memberUsers.FirstOrDefault(u => u.RequestedMemberID == m.ID);
 
                     return new MemberUserMapRowVM
                     {
@@ -67,15 +68,18 @@ namespace NCC_MMS.Controllers
                         StatusName = m.MembershipStatus?.Name ?? "",
                         IdentityUserId = m.IdentityUserId,
                         IdentityUserEmail = linkedUser?.Email,
-                        PortalAccessEnabled = m.PortalAccessEnabled
+                        PortalAccessEnabled = m.PortalAccessEnabled,
+                        PendingRequestEmail = linkedUser == null ? requestingUser?.Email : null,
+                        PendingRequestUserId = linkedUser == null ? requestingUser?.Id : null,
+                        PendingRequestDate = linkedUser == null ? requestingUser?.CreatedOn : null
                     };
                 })
-                .OrderBy(x => x.BusinessName)
+                .OrderByDescending(x => x.PendingRequestEmail != null)
+                .ThenBy(x => x.BusinessName)
                 .ToList();
 
             return vm;
         }
-
         public async Task<IActionResult> Index()
         {
             return View(await BuildVM());
@@ -269,5 +273,92 @@ namespace NCC_MMS.Controllers
 
             return RedirectToAction("Details", "Member", new { id = memberId });
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveRequest(string userId, int memberId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                TempData["Error"] = "Invalid request.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+            var member = await _context.Members
+                .Include(m => m.Contacts)
+                .FirstOrDefaultAsync(m => m.ID == memberId);
+
+            if (user == null || member == null)
+            {
+                TempData["Error"] = "User or member not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var primaryContact = member.Contacts.OrderBy(c => c.ID).FirstOrDefault();
+            var businessEmail = primaryContact?.Email?.Trim().ToLower();
+            var registeredEmail = user.Email?.Trim().ToLower();
+
+            if (string.IsNullOrWhiteSpace(businessEmail) || string.IsNullOrWhiteSpace(registeredEmail))
+            {
+                TempData["Error"] = "Cannot verify email match — business contact email or registered email is missing.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (businessEmail != registeredEmail)
+            {
+                TempData["Error"] = $"Email mismatch. The registered email '{user.Email}' does not match the business contact email '{primaryContact?.Email}'. Access denied.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            bool alreadyLinked = await _context.Members
+                .AnyAsync(m => m.ID != memberId && m.IdentityUserId == userId);
+
+            if (alreadyLinked)
+            {
+                TempData["Error"] = "This account is already linked to another member.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            member.IdentityUserId = userId;
+            member.PortalAccessEnabled = true;
+            member.LastUpdated = DateTime.Now;
+            user.RequestedMemberID = null;
+
+            _context.Update(member);
+            await _userManager.UpdateAsync(user);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Portal access approved for {user.Email}. They can now log in to the member portal.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectRequest(string userId, int memberId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                TempData["Error"] = "Invalid request.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+            var member = await _context.Members.FirstOrDefaultAsync(m => m.ID == memberId);
+
+            if (user == null || member == null)
+            {
+                TempData["Error"] = "User or member not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            user.RequestedMemberID = null;
+            user.IsActive = false;
+
+            await _userManager.UpdateAsync(user);
+
+            TempData["Success"] = $"Request from {user.Email} has been rejected and the account deactivated.";
+            return RedirectToAction(nameof(Index));
+        }
+
     }
 }

@@ -19,6 +19,9 @@ namespace NCC_MMS.Models
         [Display(Name = "Created On")]
         public DateTime CreatedOn { get; set; } = DateTime.Now;
 
+        [Display(Name = "Requested Member ID")]
+        public int? RequestedMemberID { get; set; }
+
         [Display(Name = "Display Name")]
         public string DisplayName
         {
@@ -27,7 +30,6 @@ namespace NCC_MMS.Models
                 string first = FirstName?.Trim() ?? "";
                 string last = LastName?.Trim() ?? "";
                 string full = $"{first} {last}".Trim();
-
                 return string.IsNullOrWhiteSpace(full)
                     ? (Email ?? UserName ?? "User")
                     : full;

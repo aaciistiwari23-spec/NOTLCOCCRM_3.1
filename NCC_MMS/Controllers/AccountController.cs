@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using NCC_MMS.Data;
 using NCC_MMS.Models;
 using NCC_MMS.ViewModels;
 using System.Text;
@@ -15,15 +17,18 @@ namespace NCC_MMS.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly ChamberContext _context;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            ChamberContext context)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _roleManager = roleManager;
+            _context = context;
         }
 
         [AllowAnonymous]
@@ -129,16 +134,34 @@ namespace NCC_MMS.Controllers
         [AllowAnonymous]
         public IActionResult MemberRegister()
         {
-            return View(new MemberRegisterVM());
+            var vm = new MemberRegisterVM
+            {
+                MemberList = new SelectList(
+                    _context.Members
+                        .Where(m => m.MembershipStatus.Name == "Active")
+                        .OrderBy(m => m.BusinessName)
+                        .Select(m => new { m.ID, m.BusinessName })
+                        .ToList(),
+                    "ID", "BusinessName")
+            };
+            return View(vm);
         }
-
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MemberRegister(MemberRegisterVM vm)
         {
             if (!ModelState.IsValid)
+            {
+                vm.MemberList = new SelectList(
+                    _context.Members
+                        .Where(m => m.MembershipStatus.Name == "Active")
+                        .OrderBy(m => m.BusinessName)
+                        .Select(m => new { m.ID, m.BusinessName })
+                        .ToList(),
+                    "ID", "BusinessName");
                 return View(vm);
+            }
 
             await EnsureRolesAsync();
 
@@ -146,6 +169,13 @@ namespace NCC_MMS.Controllers
             if (existingUser != null)
             {
                 ModelState.AddModelError("", "An account with that email already exists.");
+                vm.MemberList = new SelectList(
+                    _context.Members
+                        .Where(m => m.MembershipStatus.Name == "Active")
+                        .OrderBy(m => m.BusinessName)
+                        .Select(m => new { m.ID, m.BusinessName })
+                        .ToList(),
+                    "ID", "BusinessName");
                 return View(vm);
             }
 
@@ -164,14 +194,27 @@ namespace NCC_MMS.Controllers
             {
                 await _userManager.AddToRoleAsync(user, SystemRoles.Member);
 
-                TempData["Success"] = "Your member account was created successfully. Chamber staff must still link it to your membership record before full app access is available.";
+                if (vm.MemberID.HasValue)
+                {
+                    user.RequestedMemberID = vm.MemberID.Value;
+                    await _userManager.UpdateAsync(user);
+                }
+
+                TempData["Success"] = "Your account was created. Chamber staff will activate your portal access shortly.";
                 return RedirectToAction(nameof(MemberLogin));
             }
-
             foreach (var error in result.Errors)
             {
                 ModelState.AddModelError("", error.Description);
             }
+
+            vm.MemberList = new SelectList(
+                _context.Members
+                    .Where(m => m.MembershipStatus.Name == "Active")
+                    .OrderBy(m => m.BusinessName)
+                    .Select(m => new { m.ID, m.BusinessName })
+                    .ToList(),
+                "ID", "BusinessName");
 
             return View(vm);
         }
@@ -493,6 +536,28 @@ namespace NCC_MMS.Controllers
             };
 
             vm.RoleList = new SelectList(allowedRoles, vm.SelectedRole);
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult GetBusinessEmail(int memberId)
+        {
+            var member = _context.Members
+                .Include(m => m.Contacts)
+                .FirstOrDefault(m => m.ID == memberId);
+
+            if (member == null)
+                return Json(new { email = "", found = false });
+
+            var email = member.Contacts
+                .OrderBy(c => c.ID)
+                .Select(c => c.Email)
+                .FirstOrDefault();
+
+            if (string.IsNullOrWhiteSpace(email))
+                return Json(new { email = "", found = false });
+
+            return Json(new { email = email, found = true });
         }
     }
 }

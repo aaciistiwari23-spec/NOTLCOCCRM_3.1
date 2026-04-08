@@ -16,8 +16,8 @@ namespace NCC_MMS.ViewModels
 
         public SelectList? MemberList { get; set; }
         public SelectList? UserList { get; set; }
-
         public List<MemberUserMapRowVM> ExistingMappings { get; set; } = new();
+        public int PendingRequestCount => ExistingMappings.Count(r => r.PendingRequestEmail != null);
     }
 
     public class MemberUserMapRowVM
@@ -28,5 +28,8 @@ namespace NCC_MMS.ViewModels
         public string? IdentityUserId { get; set; }
         public string? IdentityUserEmail { get; set; }
         public bool PortalAccessEnabled { get; set; }
+        public string? PendingRequestEmail { get; set; }
+        public string? PendingRequestUserId { get; set; }
+        public DateTime? PendingRequestDate { get; set; }
     }
 }
