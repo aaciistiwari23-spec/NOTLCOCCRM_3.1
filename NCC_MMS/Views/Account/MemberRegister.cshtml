@@ -12,25 +12,6 @@
     <div class="text-muted small">Register to access Chamber member discounts</div>
 </div>
 
-{{-- Approval workflow banner --}}
-<div class="alert border-0 mb-4 py-3 px-3 rounded-3"
-     style="background:#fff8e1; border-left: 4px solid #f59e0b !important;">
-    <div class="d-flex gap-2 align-items-start">
-        <i class="fa-solid fa-triangle-exclamation text-warning mt-1 flex-shrink-0"></i>
-        <div class="small">
-            <strong>How registration works:</strong>
-            <ol class="mb-0 mt-1 ps-3">
-                <li>Create your login account below.</li>
-                <li>Chamber staff will <strong>link your account</strong> to your membership record.</li>
-                <li>Once linked, you'll have full access to the Member App.</li>
-            </ol>
-            <div class="mt-1 text-muted">
-                Already a member? Contact us if your account isn't linked within 24 hours.
-            </div>
-        </div>
-    </div>
-</div>
-
 <form asp-action="MemberRegister" method="post" novalidate>
     @Html.AntiForgeryToken()
 
@@ -81,7 +62,7 @@
                 <i class="fa-regular fa-eye"></i>
             </button>
         </div>
-        <div class="form-text">Min. 8 characters with uppercase, number, and symbol.</div>
+        <div class="form-text">Min. 8 characters with uppercase, lowercase, number, and symbol.</div>
         <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
 
@@ -110,10 +91,6 @@
         <a asp-action="MemberLogin" class="text-notl-blue fw-semibold">Sign in here</a>
     </div>
 </form>
-
-<div class="text-center mt-3 small text-muted">
-    Chamber staff? <a asp-action="StaffLogin" class="text-decoration-none fw-bold">Staff Login &rarr;</a>
-</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

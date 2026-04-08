@@ -80,16 +80,6 @@
     </div>
 </form>
 
-<div class="alert alert-info border-0 mt-4 py-2 px-3 small rounded-3" style="background:#eef6fb;">
-    <i class="fa-solid fa-circle-info me-1 text-notl-blue"></i>
-    <strong>Member access</strong> lets you view your business profile, discount offers, and membership status.
-    Chamber staff manage your full membership record — contact them if your account isn't linked yet.
-</div>
-
-<div class="text-center mt-3 small text-muted">
-    Chamber staff? <a asp-action="StaffLogin" class="text-decoration-none fw-bold">Staff Login &rarr;</a>
-</div>
-
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
@@ -106,7 +96,7 @@
         });
 
         document.getElementById('quickFillMember')?.addEventListener('click', function () {
-            document.getElementById('memberEmail').value = 'demo.member@notlcc.local';
+            document.getElementById('memberEmail').value = 'member1@notlcc.local';
             document.getElementById('memberPassword').value = 'Pa55w@rd';
             this.innerHTML = '<i class="fa-solid fa-check me-1"></i> Credentials filled — click Sign In';
             this.classList.replace('btn-outline-secondary', 'btn-outline-success');

@@ -62,7 +62,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div class="form-check">
             <input asp-for="RememberMe" class="form-check-input" />
-            <label asp-for="RememberMe" class="form-check-label small">Keep me signed in</label>
+            <label asp-for="RememberMe" class="form-check-label small">Remember Me</label>
         </div>
         <a asp-action="ForgotPassword" asp-route-userType="staff" class="small text-decoration-none">
             Forgot password?
@@ -101,16 +101,6 @@
         </div>
     </div>
 </form>
-
-<div class="alert alert-info border-0 mt-4 py-2 px-3 small rounded-3" style="background:#eef6fb;">
-    <i class="fa-solid fa-circle-info me-1 text-notl-blue"></i>
-    <strong>Staff roles</strong> include Admin, Manager, Staff, Sales, and Finance.
-    Access to CRM features depends on your assigned role.
-</div>
-
-<div class="text-center mt-3 small text-muted">
-    Chamber member? <a asp-action="MemberLogin" class="text-decoration-none fw-bold">Member Login &rarr;</a>
-</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
