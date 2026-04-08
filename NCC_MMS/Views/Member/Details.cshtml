@@ -200,7 +200,7 @@
 
 <div class="row mt-3">
     <div class="col-12">
-        <div class="card shadow-sm border-0 mb-3">
+        <div class="card shadow-sm border-0">
             <div class="card-header bg-white fw-bold">Links</div>
             <div class="card-body">
                 <div class="row g-3">
@@ -263,43 +263,147 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
 
-        <div class="card shadow-sm border-0 mb-3">
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
             <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <span><i class="fa-solid fa-tag me-2 text-notl-blue"></i>Discounts & Benefits</span>
-                @if (Model.IsDiscountParticipant && isActiveMember)
-                {
-                    <a asp-controller="Discount" asp-action="Create" asp-route-memberId="@Model.ID" asp-route-returnURL="@memberDetailsReturnUrl" class="btn btn-sm btn-notl-blue">
-                        <i class="fa-solid fa-plus me-1"></i> Add Discount
-                    </a>
-                }
+                <span>
+                    <i class="fa-solid fa-tag me-2 text-notl-blue"></i>Discounts & Benefits
+                </span>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    @if (Model.IsDiscountParticipant && isActiveMember)
+                    {
+                        <a asp-controller="Discount"
+                           asp-action="Create"
+                           asp-route-memberId="@Model.ID"
+                           asp-route-returnURL="@memberDetailsReturnUrl"
+                           class="btn btn-sm btn-notl-blue">
+                            <i class="fa-solid fa-plus me-1"></i> Add Discount
+                        </a>
+
+                        <span class="badge bg-success shadow-sm px-3">
+                            <i class="fa-solid fa-check-circle me-1"></i> Active Provider
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-light text-muted border px-3">
+                            Not Enrolled
+                        </span>
+                    }
+                </div>
             </div>
             <div class="card-body">
                 @if (!memberDiscounts.Any())
                 {
-                    <div class="text-center py-2 text-muted italic small">No discount offers linked.</div>
+                    <div class="text-center py-3">
+                        <p class="text-muted mb-2 italic small">
+                            No discount offers are currently linked to this member.
+                        </p>
+
+                        @if (Model.IsDiscountParticipant && isActiveMember)
+                        {
+                            <a asp-controller="Discount"
+                               asp-action="Create"
+                               asp-route-memberId="@Model.ID"
+                               asp-route-returnURL="@memberDetailsReturnUrl"
+                               class="btn btn-sm btn-outline-notl">
+                                <i class="fa-solid fa-plus me-1"></i> Create First Discount
+                            </a>
+                        }
+                    </div>
                 }
                 else
                 {
                     <div class="list-group list-group-flush">
                         @foreach (var discount in memberDiscounts)
                         {
-                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                                <div>
-                                    <div class="fw-bold text-notl-blue">@discount.Title</div>
-                                    <div class="small text-muted">@discount.Description</div>
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                    <div>
+                                        <div class="fw-bold text-notl-blue">
+                                            <a asp-controller="Discount"
+                                               asp-action="Details"
+                                               asp-route-id="@discount.ID"
+                                               asp-route-returnURL="@memberDetailsReturnUrl"
+                                               class="text-notl-blue text-decoration-none">
+                                                @discount.Title
+                                            </a>
+                                        </div>
+
+                                        <div class="small text-muted">@discount.Description</div>
+
+                                        @if (!string.IsNullOrWhiteSpace(discount.PromoCode))
+                                        {
+                                            <div class="small mt-1">
+                                                <span class="text-muted">Promo Code:</span>
+                                                <strong>@discount.PromoCode</strong>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="text-end small">
+                                        <div class="mb-1">
+                                            <span class="badge @(discount.IsActive ? "bg-success" : "bg-secondary")">
+                                                @(discount.IsActive ? "Active" : "Inactive")
+                                            </span>
+                                        </div>
+                                        <div class="text-muted mt-1">
+                                            @discount.StartDate.ToString("yyyy-MM-dd")
+                                            @if (discount.EndDate.HasValue)
+                                            {
+                                                <span> to @discount.EndDate.Value.ToString("yyyy-MM-dd")</span>
+                                            }
+                                        </div>
+                                        <div class="mt-2 d-flex gap-2 justify-content-end flex-wrap">
+                                            <a asp-controller="Discount"
+                                               asp-action="Details"
+                                               asp-route-id="@discount.ID"
+                                               asp-route-returnURL="@memberDetailsReturnUrl"
+                                               class="btn btn-sm btn-outline-notl">
+                                                Details
+                                            </a>
+                                            <a asp-controller="Discount"
+                                               asp-action="Edit"
+                                               asp-route-id="@discount.ID"
+                                               asp-route-returnURL="@memberDetailsReturnUrl"
+                                               class="btn btn-sm btn-outline-notl">
+                                                Edit
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    @if (!string.IsNullOrWhiteSpace(discount.Terms))
+                                    {
+                                        <div class="small mt-2">
+                                            <span class="text-muted">Terms:</span> @discount.Terms
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(discount.RedemptionUrl))
+                                    {
+                                        var redemptionUrl = discount.RedemptionUrl.StartsWith("http")
+                                        ? discount.RedemptionUrl
+                                        : "https://" + discount.RedemptionUrl;
+
+                                        <div class="small mt-1">
+                                            <a href="@redemptionUrl" target="_blank" class="text-decoration-none">Open Redemption Link</a>
+                                        </div>
+                                    }
                                 </div>
-                                <div class="text-end">
-                                    <a asp-controller="Discount" asp-action="Details" asp-route-id="@discount.ID" asp-route-returnURL="@memberDetailsReturnUrl" class="btn btn-sm btn-outline-notl">Details</a>
                                 </div>
-                            </div>
                         }
-                    </div>
+                        </div>
                 }
             </div>
-        </div>
+        
 
-        <div class="card shadow-sm border-0 mb-3">
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
             <div class="card-header bg-white fw-bold">Category</div>
             <div class="card-body">
                 @if (Model.MemberClassifications == null || !Model.MemberClassifications.Any())
@@ -320,16 +424,20 @@
                 }
             </div>
         </div>
+    </div>
+</div>
 
-        <div class="card shadow-sm border-0 mb-4">
+<div class="row mt-3 mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
             <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
                 <span>Notes History</span>
-                <span class="text-muted small italic">Latest first</span>
+                <span class="text-muted small italic">Latest updates first</span>
             </div>
             <div class="card-body">
                 @if (Model.Notes == null || !Model.Notes.Any())
                 {
-                    <div class="text-muted">No notes recorded.</div>
+                    <div class="text-muted italic small">No notes recorded for this member.</div>
                 }
                 else
                 {
@@ -387,7 +495,7 @@
                 });
         });
 
-        // Show the styled Modal
+        // Show the styled Portal Modal
         function showPortalModal() {
             var myModal = new bootstrap.Modal(document.getElementById('portalModal'));
             myModal.show();
