@@ -26,21 +26,7 @@
     <h1 class="page-title m-0">Archived Members</h1>
 </div>
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-start border-danger border-5 mb-3" role="alert">
-        <i class="fa-solid fa-circle-exclamation me-2"></i> @TempData["Error"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
 
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show shadow-sm border-start border-success border-5 mb-3" role="alert">
-        <i class="fa-solid fa-circle-check me-2"></i> @TempData["Success"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
 
 <form asp-action="Index" method="get" id="filterForm">
     <input type="hidden" name="sortDirection" value="@sortDirection" />

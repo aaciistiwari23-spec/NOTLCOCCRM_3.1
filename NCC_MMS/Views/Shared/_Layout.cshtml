@@ -452,7 +452,6 @@
 
     <input type="hidden" id="successTrigger" value="@TempData["Success"]" />
     <input type="hidden" id="errorTrigger" value="@TempData["Error"]" />
-
     <div class="toast-container position-fixed top-0 end-0 p-3 notl-toast-stack" style="z-index: 1080;">
         <div id="notlToast" class="toast notl-toast mb-2" role="alert" aria-live="assertive" aria-atomic="true">
             <div id="toastHeader" class="toast-header text-white">
@@ -527,52 +526,56 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+                    document.addEventListener("DOMContentLoaded", function () {
+            // 1. Initialize Tooltips
             const list = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
             list.map(el => new bootstrap.Tooltip(el));
-        });
 
-                document.addEventListener("DOMContentLoaded", function () {
+            // 2. Read Hidden Triggers
             var successMsg = document.getElementById("successTrigger").value;
             var errorMsg = document.getElementById("errorTrigger").value;
 
+            // --- SUCCESS ROUTING ---
             if (successMsg && successMsg.trim() !== "") {
-                // Use the Modal for success so the password stays visible
-                var feedbackTitle = document.getElementById("feedbackTitle");
-                var feedbackMsg = document.getElementById("feedbackMessage");
-                var feedbackHeader = document.getElementById("feedbackHeader");
-                var feedbackIcon = document.getElementById("feedbackIcon");
 
-                feedbackTitle.innerText = "Access Granted";
-                feedbackMsg.innerHTML = successMsg; // Use innerHTML to support bolding
-                feedbackHeader.className = "modal-header text-white bg-success";
-                feedbackIcon.className = "fa-solid fa-key me-2";
+                // CHECK: Does this message look like credentials?
+                if (successMsg.includes("Login:") || successMsg.includes("Temp Password:")) {
 
-                var myModal = new bootstrap.Modal(document.getElementById('feedbackModal'));
-                myModal.show();
+                    // ROUTE TO POPUP (Modal)
+                    document.getElementById("feedbackTitle").innerText = "Portal Access Granted";
+                    document.getElementById("feedbackMessage").innerHTML = successMsg; // Allows <strong> tags
+                    document.getElementById("feedbackHeader").className = "modal-header text-white bg-success";
+                    document.getElementById("feedbackIcon").className = "fa-solid fa-key me-2";
+
+                    var myModal = new bootstrap.Modal(document.getElementById('feedbackModal'));
+                    myModal.show();
+
+                } else {
+                    // ROUTE TO TOAST (Standard notification)
+                    var toastEl = document.getElementById('notlToast');
+                    document.getElementById('toastHeader').className = "toast-header text-white bg-success border-0";
+                    document.getElementById('toastTitle').innerText = "Success";
+                    document.getElementById('toastIcon').className = "fa-solid fa-circle-check me-2";
+                    document.getElementById('toastMessage').innerText = successMsg;
+
+                    var toast = new bootstrap.Toast(toastEl);
+                    toast.show();
+                }
             }
 
+            // --- ERROR ROUTING ---
             if (errorMsg && errorMsg.trim() !== "") {
-                // Show errors in the Toast instead
+                // Errors always go to the Toast
                 var toastEl = document.getElementById('notlToast');
-                document.getElementById('toastHeader').className = "toast-header text-white bg-danger";
+                document.getElementById('toastHeader').className = "toast-header text-white bg-danger border-0";
                 document.getElementById('toastTitle').innerText = "System Error";
+                document.getElementById('toastIcon').className = "fa-solid fa-circle-exclamation me-2";
                 document.getElementById('toastMessage').innerText = errorMsg;
-                document.getElementById('toastIcon').className = "fa-solid fa-triangle-exclamation me-2";
 
                 var toast = new bootstrap.Toast(toastEl);
                 toast.show();
             }
         });
-
-        function confirmAction(message, formId) {
-            document.getElementById('confirmMessage').innerText = message;
-            var myModal = new bootstrap.Modal(document.getElementById('confirmModal'));
-            myModal.show();
-            document.getElementById('confirmBtnAction').onclick = function() {
-                document.getElementById(formId).submit();
-            };
-        }
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
